@@ -75,6 +75,18 @@ python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-
 python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
 ```
 
+## Benchmarks
+
+Measured on version 0.6.0 with invented data, median of five runs on an Intel Core i5-12400:
+
+| Task | Toolkit | openpyxl |
+|---|---|---|
+| Read 300 values on a sheet declared down to row 50,000 | 0.14 s, 29 MiB | 2.77 s, 287 MiB |
+| Edit 3 cells among 20,001 formulas and recalculate | 3.40 s, correct | 3.57 s, correct |
+| Insert a row in the same workbook | 3.07 s, correct total | 0.61 s without recalculation; wrong total once recalculated |
+
+For small Word and PowerPoint text changes, python-docx and python-pptx are faster, because the toolkit also checks and verifies the file. See [all benchmarks](docs/BENCHMARKS.md), including older results and how to run them yourself.
+
 ## Limits
 
 - Legacy `.xls`, `.doc` and `.ppt` files and VBA are not supported.
