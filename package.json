@@ -1,0 +1,9 @@
+{
+  "name": "agent-office-toolkit",
+  "version": "0.6.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Create, read, edit, compare and render Office files from an AI agent or a terminal",
+  "engines": {"node": ">=20"},
+  "dependencies": {"pptxgenjs": "4.0.1"}
+}

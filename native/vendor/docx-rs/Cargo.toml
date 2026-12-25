@@ -1,0 +1,34 @@
+[package]
+name = "docx-rs"
+version = "0.4.22"
+edition = "2021"
+authors = ["bokuweb <bokuweb12@gmail.com>"]
+repository = "https://github.com/bokuweb/docx-rs"
+description = "A .docx file writer with Rust/WebAssembly."
+license = "MIT"
+readme = "README.md"
+autotests = false
+autoexamples = false
+autobenches = false
+
+[lib]
+name = "docx_rs"
+test = false
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("wasm"))'] }
+
+[features]
+default = ["image"]
+image = ["dep:image"]
+
+[dependencies]
+base64 = "=0.22.1"
+crc32fast = "=1.5.6"
+image = { version = "=0.25.10", default-features = false, features = ["png", "bmp"], optional = true }
+quick-xml = { version = "=0.41.0", features = ["encoding"], default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+smallvec = "=1.16.6"
+thiserror = "=2.0.21"
+zip = { version = "=8.6.0", features = ["deflate"], default-features = false }

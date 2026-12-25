@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "default_font": "Arial",
+  "default_size_half_pt": 22,
+  "header": [{"align": "right", "runs": [{"text": "VĂN PHÒNG · 2026", "size_half_pt": 18}]}],
+  "footer": [{"align": "center", "runs": [{"text": "Tài liệu mẫu", "italic": true}]}],
+  "body": [
+    {"type": "paragraph", "paragraph": {"heading": 1, "runs": [{"text": "Kế hoạch triển khai", "color": "17365D"}]}},
+    {"type": "paragraph", "paragraph": {"runs": [
+      {"text": "Mục tiêu: ", "bold": true},
+      {"text": "đối chiếu dữ liệu & nghiệm thu\nGiai đoạn 1\tTháng 12", "font": "Arial", "size_half_pt": 24, "italic": true}
+    ]}},
+    {"type": "table", "table": {
+      "column_widths_twips": [3000, 5800],
+      "rows": [
+        [
+          {"fill": "17365D", "paragraphs": [{"runs": [{"text": "Nhóm", "color": "FFFFFF", "bold": true}]}]},
+          {"fill": "17365D", "paragraphs": [{"runs": [{"text": "Đầu ra", "color": "FFFFFF", "bold": true}]}]}
+        ],
+        [
+          {"paragraphs": [{"runs": [{"text": "Kỹ thuật"}]}]},
+          {"paragraphs": [{"runs": [{"text": "Bảng đối chiếu"}]}, {"runs": [{"text": "Biên bản bàn giao"}]}]}
+        ]
+      ]
+    }},
+    {"type": "paragraph", "paragraph": {"heading": 2, "page_break_before": true, "runs": [{"text": "Nghiệm thu", "bold": false}]}},
+    {"type": "paragraph", "paragraph": {"runs": [{"text": "Kết quả dự kiến: hoàn thành."}]}}
+  ]
+}

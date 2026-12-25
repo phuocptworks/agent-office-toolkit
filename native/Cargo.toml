@@ -1,0 +1,16 @@
+[package]
+name = "office-native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.103"
+docx-rs = { version = "=0.4.22", path = "vendor/docx-rs" }
+image = { version = "=0.25.10", default-features = false, features = ["png"] }
+rust_xlsxwriter = { version = "=0.105.0", features = ["constant_memory"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
+tempfile = "=3.27.0"

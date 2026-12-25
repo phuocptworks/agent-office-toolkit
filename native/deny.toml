@@ -1,0 +1,43 @@
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0367"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0368"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0369"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0429"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0545"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0546"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0547"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"
+
+[[advisories.ignore]]
+id = "RUSTSEC-2026-0548"
+reason = "zip 8.6.0 (docx-rs): không gọi ZipArchive::extract/ZipStreamReader::extract, không bật aes-crypto/legacy-zip; xem lại khi docx-rs hỗ trợ zip 9 (issue bokuweb/docx-rs#943)"

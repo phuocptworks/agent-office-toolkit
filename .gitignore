@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+native/target/
+native/.cargo-cache/
+__pycache__/
+artifacts/
+.cache/

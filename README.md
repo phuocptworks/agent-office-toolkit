@@ -1,0 +1,103 @@
+# Agent Office Toolkit
+
+**English** · [Tiếng Việt](README.vi.md)
+
+A command-line toolkit that lets AI coding agents (Claude Code, Codex and others) create, read, edit, compare and render `.xlsx`, `.docx` and `.pptx` files. It runs locally and prints a JSON receipt for each successful command. You can also use it directly from a terminal.
+
+## What it does
+
+| Command | Purpose |
+|---|---|
+| `create` | Build a new Excel, Word or PowerPoint file from a JSON spec |
+| `read` | Return cells, paragraphs, tables, slides, comments and tracked changes as JSON |
+| `edit` | Apply a batch of changes to a copy, verify it, then publish the result |
+| `compare` | List content differences between two files of the same format |
+| `recalculate` | Recalculate Excel formulas with LibreOffice |
+| `render` | Export Office files to PDF or PNG, and PDF pages to PNG |
+| `inspect`, `verify` | Check a file's structure and risks, or check a result |
+| `run` | Run a one-off Python script under a memory cap |
+
+## How it protects your files
+
+- **The source file is never edited in place.** Edits run on a private copy, and the source hash is checked afterwards.
+- **Existing outputs are kept.** Replacing one needs `--force`, which first saves a backup.
+- **Failed edits publish nothing.** If one operation or the verification fails, the destination stays as it was.
+- **Unsupported content is refused.** Editing stops with a reason for files containing macros, digital signatures, pivot tables and other content it cannot preserve.
+- **Memory is capped on Linux.** File reading and editing commands stop at 4 GB by default. `create`, `build` and `benchmark` have no cap.
+
+These checks are not a security sandbox. Take care with files from people you do not trust.
+
+## Install
+
+Linux is the only platform tested so far. The code has Windows paths, but nobody has verified them, and Windows has no memory cap.
+
+You need Python 3.11+, Rust 1.88+ with Cargo, and Node.js 20+ with npm. LibreOffice is needed to recalculate Excel and render Office files. PNG output also needs Poppler (`pdftoppm`) or `pypdfium2`.
+
+```sh
+git clone https://github.com/phuocptworks/agent-office-toolkit.git
+cd agent-office-toolkit
+python3 -m venv .venv
+.venv/bin/python -m pip install -r editing/requirements.txt
+python3 -P office.py build
+python3 -P office.py doctor
+```
+
+`doctor` shows which parts are ready and what is missing.
+
+### Add it to your agent
+
+The skill tells the agent when and how to use the toolkit. Link it into your agent's skill folder, for example with Claude Code:
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s "$PWD/skills/agent-office-toolkit" ~/.claude/skills/agent-office-toolkit
+```
+
+Keep it as a link, because the skill finds the toolkit through it. Open a new session afterwards.
+
+## Try it
+
+```sh
+python3 -P office.py create --format xlsx --input native/examples/budget.xlsx.json --output budget.xlsx
+python3 -P office.py read --input budget.xlsx --range A1:C7
+```
+
+Change a cell by saving this as `edits.json`:
+
+```json
+{"schema_version": 1, "operations": [
+  {"op": "set_cells", "sheet": "Ngân sách", "cells": {"B4": 1500}}
+]}
+```
+
+```sh
+python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-v2.xlsx
+python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
+```
+
+## Limits
+
+- Legacy `.xls`, `.doc` and `.ppt` files and VBA are not supported.
+- LibreOffice can lay out pages differently from Microsoft Office. Open important files in the target app before sending them.
+- For features outside the JSON specs, use the underlying libraries directly. See the [Rust SDK](native/README.md) and the [PptxGenJS example](examples/native-pptx.cjs).
+
+## Documentation
+
+The creation specs are in English and the editing guides are in Vietnamese.
+
+- **Create:** [Excel and Word](native/README.md), [Excel with repeated rows](native/COMPACT-XLSX.md), [PowerPoint](docs/PPTX.md)
+- **Read and edit:** [shared rules](docs/EDIT.md), [Excel](docs/EDIT-XLSX.md), [Word](docs/EDIT-DOCX.md), [PowerPoint](docs/EDIT-PPTX.md)
+
+## Tests
+
+```sh
+.venv/bin/python -P -m unittest discover -s tests
+```
+
+Some Excel tests need LibreOffice. Two tests need private sample files and are skipped without them.
+
+## Credits and license
+
+Built on [rust_xlsxwriter](https://github.com/jmcnamara/rust_xlsxwriter), [docx-rs](https://github.com/bokuweb/docx-rs) (vendored with a small patch), [PptxGenJS](https://github.com/gitbrent/PptxGenJS), openpyxl, python-docx, python-pptx and LibreOffice. See [third-party details](THIRD_PARTY.md).
+
+The toolkit is released under the [MIT License](LICENSE). Third-party components keep their own licenses.

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "page": {
+    "width_twips": 15840,
+    "height_twips": 12240,
+    "margins": {
+      "top_twips": 900, "right_twips": 1200, "bottom_twips": 900, "left_twips": 1200,
+      "header_twips": 420, "footer_twips": 420
+    }
+  },
+  "body": [
+    {"type": "paragraph", "paragraph": {"align": "center", "runs": [{"text": "採集ノート", "size_half_pt": 36, "bold": true}]}},
+    {"type": "paragraph", "paragraph": {"runs": []}},
+    {"type": "paragraph", "paragraph": {"align": "justify", "runs": [{"text": "Điểm đo A · Tọa độ 10°45′.", "color": "2F7750"}]}},
+    {"type": "page_break"},
+    {"type": "paragraph", "paragraph": {"heading": 3, "runs": [{"text": "Phụ lục", "italic": false}]}}
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "width": 13.333333,
+  "height": 7.5,
+  "title": "Bảng điều hành nhóm",
+  "theme": {
+    "headFontFace": "Arial",
+    "bodyFontFace": "Arial",
+    "lang": "vi-VN"
+  },
+  "slides": [
+    {
+      "background": {
+        "color": "F5F7FA"
+      },
+      "notes": "Biểu đồ và bảng giữ khả năng chỉnh sửa.",
+      "items": [
+        {
+          "kind": "shape",
+          "shape": "rect",
+          "options": {
+            "x": 0,
+            "y": 0,
+            "w": 13.333,
+            "h": 0.18,
+            "fill": {
+              "color": "17365D"
+            },
+            "line": {
+              "transparency": 100
+            }
+          }
+        },
+        {
+          "kind": "text",
+          "text": "KẾT QUẢ QUÝ • Nhóm sản phẩm",
+          "options": {
+            "x": 0.6,
+            "y": 0.5,
+            "w": 12,
+            "h": 0.7,
+            "fontFace": "Arial",
+            "fontSize": 28,
+            "bold": true,
+            "color": "17365D"
+          }
+        },
+        {
+          "kind": "chart",
+          "type": "bar",
+          "data": [
+            {
+              "name": "Thực tế",
+              "labels": [
+                "Q1",
+                "Q2",
+                "Q3"
+              ],
+              "values": [
+                62,
+                78,
+                91
+              ]
+            }
+          ],
+          "options": {
+            "x": 0.6,
+            "y": 1.7,
+            "w": 6.4,
+            "h": 4.6,
+            "catAxisLabelFontFace": "Arial",
+            "showValue": true,
+            "chartColors": [
+              "278C91"
+            ],
+            "showLegend": false,
+            "valAxisMinVal": 0,
+            "valAxisMaxVal": 100
+          }
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Chỉ số",
+              "Kết quả"
+            ],
+            [
+              "Tỷ lệ hoàn tất",
+              "91%"
+            ],
+            [
+              "Phí mẫu",
+              "1.250.000đ"
+            ],
+            [
+              "Số đơn",
+              "48"
+            ]
+          ],
+          "options": {
+            "x": 7.6,
+            "y": 2,
+            "w": 5.1,
+            "h": 2.6,
+            "fontFace": "Arial",
+            "fontSize": 18,
+            "border": {
+              "pt": 1,
+              "color": "BFCAD6"
+            },
+            "color": "17365D",
+            "fill": "FFFFFF",
+            "margin": 0.12
+          }
+        },
+        {
+          "kind": "image",
+          "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=",
+          "options": {
+            "x": 12.2,
+            "y": 6.5,
+            "w": 0.3,
+            "h": 0.3
+          }
+        },
+        {
+          "kind": "text",
+          "text": [
+            {
+              "text": "Nguồn: ",
+              "options": {
+                "bold": true
+              }
+            },
+            {
+              "text": "dữ liệu minh họa tiếng Việt"
+            }
+          ],
+          "options": {
+            "x": 0.6,
+            "y": 6.7,
+            "w": 10,
+            "h": 0.3,
+            "fontSize": 12,
+            "color": "596579"
+          }
+        }
+      ]
+    },
+    {
+      "background": {
+        "color": "17365D"
+      },
+      "items": [
+        {
+          "kind": "text",
+          "text": "Kế hoạch tiếp theo\nTập trung chất lượng và tốc độ",
+          "options": {
+            "x": 1,
+            "y": 2,
+            "w": 11,
+            "h": 2.3,
+            "fontFace": "Arial",
+            "fontSize": 32,
+            "color": "FFFFFF",
+            "bold": true,
+            "breakLine": false
+          }
+        }
+      ]
+    }
+  ]
+}

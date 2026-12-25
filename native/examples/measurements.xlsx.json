@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "formats": [{"name": "reading", "num_format": "0.000"}],
+  "sheets": [
+    {
+      "name": "測定",
+      "column_widths": [{"col": 2, "width": 20}],
+      "row_heights": [{"row": 1, "height_pt": 22}, {"row": 12, "height_pt": 19}],
+      "freeze": {"row": 2, "col": 0},
+      "autofilter": {"first": {"row": 1, "col": 2}, "last": {"row": 8, "col": 4}},
+      "cells": [
+        {"at": {"row": 1, "col": 4}, "value": {"type": "text", "text": "Trạng thái"}},
+        {"at": {"row": 1, "col": 2}, "value": {"type": "text", "text": "Điểm đo"}},
+        {"at": {"row": 1, "col": 3}, "value": {"type": "text", "text": "Giá trị"}},
+        {"at": {"row": 2, "col": 2}, "value": {"type": "text", "text": "Δ-x"}},
+        {"at": {"row": 2, "col": 3}, "value": {"type": "number", "number": 0.125}, "format": "reading"},
+        {"at": {"row": 2, "col": 4}, "value": {"type": "formula", "formula": "=D3>0", "cached": {"type": "boolean", "boolean": true}}},
+        {"at": {"row": 8, "col": 3}, "value": {"type": "blank"}, "format": "reading"},
+        {"at": {"row": 8, "col": 4}, "value": {"type": "formula", "formula": "=\"Có\"", "cached": {"type": "text", "text": "Có"}}},
+        {"at": {"row": 10, "col": 0}, "value": {"type": "formula", "formula": "=1/0", "cached": {"type": "error", "error": "#DIV/0!"}}}
+      ]
+    }
+  ]
+}

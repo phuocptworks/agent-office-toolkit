@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "formats": [
+    {
+      "name": "title",
+      "font": {"name": "Arial", "size_pt": 15, "color": "FFFFFF", "bold": true},
+      "fill": "17365D",
+      "border": {"style": "thin", "color": "244467"},
+      "horizontal": "center",
+      "vertical": "center",
+      "wrap": true
+    },
+    {"name": "money", "num_format": "#,##0.00"}
+  ],
+  "sheets": [
+    {
+      "name": "Ngân sách",
+      "mode": "normal",
+      "freeze": {"row": 3, "col": 1},
+      "column_widths": [{"col": 0, "width": 26}, {"col": 1, "width": 16}],
+      "row_heights": [{"row": 0, "height_pt": 27}],
+      "merges": [{
+        "range": {"first": {"row": 0, "col": 0}, "last": {"row": 0, "col": 2}},
+        "text": "Ngân sách quý IV", "format": "title"
+      }],
+      "tables": [
+        {"first": {"row": 2, "col": 0}, "last": {"row": 4, "col": 2}}
+      ],
+      "charts": [
+        {
+          "anchor": {"row": 2, "col": 4}, "chart_type": "column", "title": "Ngân sách",
+          "series": [{
+            "name": "Chi phí",
+            "values": {"first": {"row": 3, "col": 1}, "last": {"row": 4, "col": 1}},
+            "categories": {"first": {"row": 3, "col": 0}, "last": {"row": 4, "col": 0}}
+          }]
+        }
+      ],
+      "cells": [
+        {"at": {"row": 3, "col": 1}, "value": {"type": "number", "number": 1200.5}, "format": "money"},
+        {"at": {"row": 2, "col": 0}, "value": {"type": "text", "text": "Hạng mục"}},
+        {"at": {"row": 2, "col": 1}, "value": {"type": "text", "text": "Chi phí"}},
+        {"at": {"row": 2, "col": 2}, "value": {"type": "text", "text": "Duyệt"}},
+        {"at": {"row": 3, "col": 0}, "value": {"type": "text", "text": "Thiết bị"}},
+        {"at": {"row": 3, "col": 2}, "value": {"type": "boolean", "boolean": true}},
+        {"at": {"row": 4, "col": 0}, "value": {"type": "text", "text": "Đào tạo"}},
+        {"at": {"row": 4, "col": 1}, "value": {"type": "number", "number": 750}, "format": "money"},
+        {"at": {"row": 4, "col": 2}, "value": {"type": "boolean", "boolean": false}},
+        {"at": {"row": 6, "col": 1}, "value": {"type": "formula", "formula": "=SUM(B4:B5)", "cached": {"type": "number", "number": 1950.5}}, "format": "money"}
+      ]
+    },
+    {
+      "name": "Ghi chú",
+      "cells": [
+        {"at": {"row": 0, "col": 0}, "value": {"type": "text", "text": "=lưu dưới dạng văn bản"}},
+        {"at": {"row": 5, "col": 3}, "value": {"type": "text", "text": "Dữ liệu mẫu"}}
+      ]
+    }
+  ]
+}

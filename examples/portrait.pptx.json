@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "width": 7.5,
+  "height": 10,
+  "slides": [
+    {
+      "items": [
+        {
+          "kind": "text",
+          "text": "BẢN TIN • 2026",
+          "options": {
+            "x": 0.5,
+            "y": 0.7,
+            "w": 6.5,
+            "h": 1,
+            "fontSize": 30,
+            "bold": true
+          }
+        },
+        {
+          "kind": "shape",
+          "shape": "ellipse",
+          "options": {
+            "x": 2.5,
+            "y": 2.5,
+            "w": 2.5,
+            "h": 2.5,
+            "fill": {
+              "color": "278C91"
+            }
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Một bố cục dọc độc lập",
+          "options": {
+            "x": 0.5,
+            "y": 6,
+            "w": 6.5,
+            "h": 2,
+            "fontSize": 24
+          }
+        }
+      ]
+    }
+  ]
+}
