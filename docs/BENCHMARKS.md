@@ -32,21 +32,21 @@
 
 Measured on 2026-12-25, five runs per case, each in a new process with a 2 GiB memory cap and no swap. Memory is the cgroup peak. The desktop had other light work running.
 
-| Task | Method | Time | Memory | Result |
+| Task | Method | Time (s) | Memory (MiB) | Result |
 |---|---|---:|---:|---|
-| Read 300 values, declared range `A1:Z50000` | Toolkit | 0.140 s | 28.6 MiB | |
-| | openpyxl, `iter_rows()` | 2.773 s | 286.9 MiB | |
-| Create a workbook with 40,000 cells, not recalculated | Toolkit | 0.175 s | 46.0 MiB | |
-| Edit 3 cells in a workbook with 20,001 formulas | Toolkit, one batch | 3.402 s | 156.5 MiB | Correct total |
-| | Toolkit, three batches | 9.928 s | 157.5 MiB | Correct total |
-| | openpyxl, then recalculate | 3.572 s | 188.4 MiB | Correct total |
-| | openpyxl, save only | 0.538 s | 47.3 MiB | No calculated values left in the file |
-| Insert a row in the same workbook | Toolkit | 3.074 s | 159.5 MiB | Correct total |
-| | openpyxl, no recalculation | 0.606 s | 48.9 MiB | Wrong total once recalculated |
-| Replace text in a small Word file | Toolkit | 0.137 s | 32.0 MiB | |
-| | python-docx | 0.082 s | 22.8 MiB | |
-| Replace text in a small PowerPoint file | Toolkit | 0.214 s | 41.4 MiB | |
-| | python-pptx | 0.116 s | 28.6 MiB | |
+| Read 300 values, declared range `A1:Z50000` | Toolkit | 0.140 | 28.6 | |
+| | openpyxl, `iter_rows()` | 2.773 | 286.9 | |
+| Create a workbook with 40,000 cells, not recalculated | Toolkit | 0.175 | 46.0 | |
+| Edit 3 cells in a workbook with 20,001 formulas | Toolkit, one batch | 3.402 | 156.5 | Correct total |
+| | Toolkit, three batches | 9.928 | 157.5 | Correct total |
+| | openpyxl, then recalculate | 3.572 | 188.4 | Correct total |
+| | openpyxl, save only | 0.538 | 47.3 | No calculated values left in the file |
+| Insert a row in the same workbook | Toolkit | 3.074 | 159.5 | Correct total |
+| | openpyxl, no recalculation | 0.606 | 48.9 | Wrong total once recalculated |
+| Replace text in a small Word file | Toolkit | 0.137 | 32.0 | |
+| | python-docx | 0.082 | 22.8 | |
+| Replace text in a small PowerPoint file | Toolkit | 0.214 | 41.4 | |
+| | python-pptx | 0.116 | 28.6 | |
 
 The openpyxl read is the common `for row in sheet.iter_rows()` loop in normal mode. Its `read_only=True` mode avoids this memory growth.
 

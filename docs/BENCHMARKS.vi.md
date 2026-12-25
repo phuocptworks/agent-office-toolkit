@@ -32,21 +32,21 @@
 
 Đo ngày 25/12/2026, mỗi ca năm lượt, mỗi lượt là một tiến trình mới có trần 2 GiB và không dùng swap. Bộ nhớ là đỉnh cgroup. Lúc đo, máy vẫn chạy một số việc nhẹ khác.
 
-| Việc | Cách làm | Thời gian | Bộ nhớ | Kết quả |
+| Việc | Cách làm | Giây | MiB | Kết quả |
 |---|---|---:|---:|---|
-| Đọc 300 giá trị, vùng khai `A1:Z50000` | Bộ công cụ | 0,140 giây | 28,6 MiB | |
-| | openpyxl, `iter_rows()` | 2,773 giây | 286,9 MiB | |
-| Tạo file 40.000 ô, chưa tính lại | Bộ công cụ | 0,175 giây | 46,0 MiB | |
-| Sửa 3 ô trong file có 20.001 công thức | Bộ công cụ, một lô | 3,402 giây | 156,5 MiB | Tổng đúng |
-| | Bộ công cụ, ba lô | 9,928 giây | 157,5 MiB | Tổng đúng |
-| | openpyxl rồi tính lại | 3,572 giây | 188,4 MiB | Tổng đúng |
-| | openpyxl, chỉ lưu | 0,538 giây | 47,3 MiB | File không còn giá trị đã tính |
-| Chèn một hàng vào cùng file | Bộ công cụ | 3,074 giây | 159,5 MiB | Tổng đúng |
-| | openpyxl, chưa tính lại | 0,606 giây | 48,9 MiB | Tổng sai sau khi tính lại |
-| Thay chữ trong file Word nhỏ | Bộ công cụ | 0,137 giây | 32,0 MiB | |
-| | python-docx | 0,082 giây | 22,8 MiB | |
-| Thay chữ trong file PowerPoint nhỏ | Bộ công cụ | 0,214 giây | 41,4 MiB | |
-| | python-pptx | 0,116 giây | 28,6 MiB | |
+| Đọc 300 giá trị, vùng khai `A1:Z50000` | Bộ công cụ | 0,140 | 28,6 | |
+| | openpyxl, `iter_rows()` | 2,773 | 286,9 | |
+| Tạo file 40.000 ô, chưa tính lại | Bộ công cụ | 0,175 | 46,0 | |
+| Sửa 3 ô trong file có 20.001 công thức | Bộ công cụ, một lô | 3,402 | 156,5 | Tổng đúng |
+| | Bộ công cụ, ba lô | 9,928 | 157,5 | Tổng đúng |
+| | openpyxl rồi tính lại | 3,572 | 188,4 | Tổng đúng |
+| | openpyxl, chỉ lưu | 0,538 | 47,3 | File không còn giá trị đã tính |
+| Chèn một hàng vào cùng file | Bộ công cụ | 3,074 | 159,5 | Tổng đúng |
+| | openpyxl, chưa tính lại | 0,606 | 48,9 | Tổng sai sau khi tính lại |
+| Thay chữ trong file Word nhỏ | Bộ công cụ | 0,137 | 32,0 | |
+| | python-docx | 0,082 | 22,8 | |
+| Thay chữ trong file PowerPoint nhỏ | Bộ công cụ | 0,214 | 41,4 | |
+| | python-pptx | 0,116 | 28,6 | |
 
 Ca đọc bằng openpyxl là vòng lặp `for row in sheet.iter_rows()` quen thuộc ở chế độ thường. Chế độ `read_only=True` của openpyxl không bị tăng bộ nhớ như vậy.
 
