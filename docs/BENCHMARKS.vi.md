@@ -2,19 +2,31 @@
 
 [English](BENCHMARKS.md)
 
-Trang này có hai phần. Phần 1 dùng dữ liệu tự tạo và script có sẵn trong repo, ai cũng chạy lại được. Phần 2 gom các lần đo trước đây trong lúc làm bộ công cụ. Phần lớn dùng file riêng nên không chia sẻ được.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/summary-vi-dark.svg">
+  <img src="benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,14 giây và 29 MiB, openpyxl 2,77 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
+</picture>
 
-Mọi lần đo chạy trên cùng một máy Linux: Intel Core i5-12400, RAM 32 GB, LibreOffice 26.8.3.1. Nếu không ghi khác, thời gian là trung vị và tính cả lúc khởi động. Bên dưới có hai cách đo bộ nhớ khác nhau, không so trực tiếp với nhau được:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/tasks-vi-dark.svg">
+  <img src="benchmarks/tasks-vi-light.svg" width="960" alt="Sửa 3 ô: toolkit 3,40 giây trong một lô, openpyxl kèm tính lại 3,57 giây, toolkit 9,93 giây khi chia ba lô. Thay chữ: Word 0,14 giây so với 0,08 giây của python-docx, PowerPoint 0,21 giây so với 0,12 giây của python-pptx.">
+</picture>
 
-- **Đỉnh cgroup:** bộ nhớ tính cho cả cây tiến trình.
-- **Đỉnh RSS:** bộ nhớ thường trú của tiến trình lớn nhất, gồm cả thư viện dùng chung.
+| | Kết quả |
+|---|---|
+| 🟢 **Đọc sheet bị kéo giãn** | **Nhanh gấp 20 lần, RAM ít hơn 10 lần** so với vòng lặp ô thông thường của openpyxl |
+| 🟢 **Chèn một hàng** | **Tổng đúng.** openpyxl không cập nhật tham chiếu trong công thức nên tổng sai, kể cả khi đã tính lại |
+| 🟡 **Sửa ô rồi tính lại** | Ngang với openpyxl kèm tính lại. Phần lớn là thời gian của LibreOffice |
+| 🟡 **Chia một lần sửa thành ba** | Lâu gấp khoảng ba lần, nên gộp thay đổi liên quan vào một lô |
+| 🔴 **Sửa vài chữ trong Word, PowerPoint** | Chậm hơn python-docx và python-pptx: 0,14 giây so với 0,08 giây với file Word nhỏ, 0,53 giây so với 0,12 giây với file dài (bản 0.3). Toolkit còn kiểm tra file nguồn, ghi ra file mới và kiểm lại kết quả |
 
-## Tóm tắt
-
-- **Đọc an toàn khi sheet bị kéo giãn.** Với sheet có 300 giá trị nhưng khai vùng tới hàng 50.000, bộ công cụ mất 0,14 giây và 29 MiB. Vòng lặp ô thông thường của openpyxl mất 2,77 giây và 287 MiB.
-- **Sửa Excel vẫn ra kết quả đúng.** Sau khi chèn hàng, tổng của bộ công cụ đúng. openpyxl không cập nhật tham chiếu trong công thức nên tổng sai, kể cả khi đã tính lại.
-- **Sửa Excel mất vài giây.** Phần lớn là thời gian LibreOffice tính lại. Nên gộp thay đổi liên quan vào một lô: sửa ba lần riêng lâu gấp khoảng ba lần sửa một lô.
-- **Thư viện gốc nhanh hơn khi chỉ sửa vài chữ.** Với file nhỏ, python-docx và python-pptx mất khoảng 0,1 giây, bộ công cụ mất 0,1–0,2 giây. Với file Word dài là 0,12 giây so với 0,53 giây. Bộ công cụ chậm hơn vì còn kiểm tra file nguồn, ghi ra file mới và kiểm lại kết quả.
+> [!NOTE]
+> Trang này có hai phần. Phần 1 dùng dữ liệu tự tạo và script có sẵn trong repo, ai cũng chạy lại được. Phần 2 gom các lần đo trước đây trong lúc làm bộ công cụ. Phần lớn dùng file riêng nên không chia sẻ được.
+>
+> Mọi lần đo chạy trên cùng một máy Linux: Intel Core i5-12400, RAM 32 GB, LibreOffice 26.8.3.1. Nếu không ghi khác, thời gian là trung vị và tính cả lúc khởi động. Bên dưới có hai cách đo bộ nhớ khác nhau, không so trực tiếp với nhau được:
+>
+> - **Đỉnh cgroup:** bộ nhớ tính cho cả cây tiến trình.
+> - **Đỉnh RSS:** bộ nhớ thường trú của tiến trình lớn nhất, gồm cả thư viện dùng chung.
 
 ## 1. Bản 0.6.0, chạy lại được
 
@@ -50,11 +62,15 @@ Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026
 
 Các số này thuộc những bản cũ và chưa đo lại trên 0.6.0. File đo là file riêng nên chỉ ghi quy mô.
 
-### Sheet thật từng làm đứng máy (24/12/2026, bản 0.5)
+<details open>
+<summary><b>Sheet thật từng làm đứng máy (24/12/2026, bản 0.5)</b></summary>
 
 Một file Excel chỉ có 309 ô có dữ liệu nhưng khai vùng `A1:AME1048576`. Script duyệt sheet này bằng openpyxl chiếm khoảng 18 GB RAM và làm đứng máy. Lệnh `read` của bộ công cụ trả đủ 309 ô trong 0,2 giây, đỉnh 29 MB. Từ sự cố này, `read` chỉ duyệt những ô thật sự tồn tại.
 
-### Sửa file Excel lớn (13/12/2026, bản 0.4)
+</details>
+
+<details>
+<summary><b>Sửa file Excel lớn (13/12/2026, bản 0.4)</b></summary>
 
 File có khoảng 120.000 ô và 78.082 công thức. Số của bộ công cụ đo một lượt. Số của openpyxl đo trước đó một ngày, tối đa ba lượt mỗi ca, cộng thời gian sửa và tính lại.
 
@@ -67,7 +83,10 @@ File có khoảng 120.000 ô và 78.082 công thức. Số của bộ công cụ
 - **Gộp lô:** sửa ba lần riêng mất 16,963 giây và ghi 66,31 MiB. Một lô mất 5,888 giây và ghi 22,09 MiB.
 - **File lớn hơn:** file có 390.082 công thức mất 23,038 giây, đỉnh RSS 689,79 MiB.
 
-### Từ bản 0.3 lên 0.4 (13/12/2026)
+</details>
+
+<details>
+<summary><b>Từ bản 0.3 lên 0.4 (13/12/2026)</b></summary>
 
 Trung vị ba lượt chạy trọn lệnh, riêng Excel gồm cả tính lại.
 
@@ -80,7 +99,10 @@ Trung vị ba lượt chạy trọn lệnh, riêng Excel gồm cả tính lại.
 | PowerPoint, 7 slide | 0,304 giây | 0,287 giây | 46,8 MiB |
 | PowerPoint, dashboard 2 slide | 0,232 giây | 0,236 giây | 41,9 MiB |
 
-### Word và PowerPoint so với thư viện gốc (12/12/2026, bản 0.3)
+</details>
+
+<details>
+<summary><b>Word và PowerPoint so với thư viện gốc (12/12/2026, bản 0.3)</b></summary>
 
 Trung vị ba đến năm lượt mỗi ca, tổng cộng 30 lượt.
 
@@ -91,7 +113,10 @@ Trung vị ba đến năm lượt mỗi ca, tổng cộng 30 lượt.
 | PowerPoint, 2 slide | 0,191 giây | 0,107 giây | 41,9 / 38,1 MiB |
 | PowerPoint, 7 slide | 0,253 giây | 0,114 giây | 46,8 / 40,4 MiB |
 
-### Tạo file mới
+</details>
+
+<details>
+<summary><b>Tạo file mới</b></summary>
 
 | File | Bản | Số lượt | Thời gian | Đỉnh RSS |
 |---|---|---:|---:|---:|
@@ -102,7 +127,10 @@ Trung vị ba đến năm lượt mỗi ca, tổng cộng 30 lượt.
 
 Với file cuối, LibreOffice tính lại mất thêm 2,403 giây và đẩy đỉnh của cả quy trình lên 441 MiB. Khai các dòng lặp theo khối giúp JSON đầu vào giảm từ 14,5 MB xuống 48 KB.
 
-### Trước khi có bộ công cụ: Python so với Rust (04/12/2026)
+</details>
+
+<details>
+<summary><b>Trước khi có bộ công cụ: Python so với Rust (04/12/2026)</b></summary>
 
 Bộ công cụ phát triển từ một chương trình chuyên tạo đúng file 78.082 công thức kể trên, ban đầu viết bằng openpyxl rồi chuyển sang Rust. Các số này cho thấy lý do chọn Rust, không phải số đo của bộ công cụ. Trung vị ba lượt:
 
@@ -114,7 +142,10 @@ Bộ công cụ phát triển từ một chương trình chuyên tạo đúng fi
 
 Đỉnh bộ nhớ của cả quy trình đều khoảng 227 MiB (cgroup), vì phần này do LibreOffice quyết định.
 
-### Độ an toàn trên file thật (24/12/2026)
+</details>
+
+<details>
+<summary><b>Độ an toàn trên file thật (24/12/2026)</b></summary>
 
 Chèn rồi xóa một hàng trên bản chép của 91 file Excel thật, để xem file có trở về như cũ không:
 
@@ -131,6 +162,8 @@ Sau đó bản 0.6.0 hỗ trợ thêm comment dạng hội thoại và một s�
 - **23 file khác:** 21 file đạt phép thử chèn và xóa hàng, 2 file bị từ chối.
 
 Phần đọc được kiểm riêng ở bản 0.5: trên 60 file Excel với 413.684 ô, `read` khớp openpyxl về giá trị, công thức, chữ đậm, màu chữ RGB và việc ô có màu nền.
+
+</details>
 
 ## Chưa đo
 

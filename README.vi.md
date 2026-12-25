@@ -4,6 +4,21 @@
 
 Bộ công cụ dòng lệnh giúp AI agent (Claude Code, Codex...) tạo, đọc, sửa, so sánh và render file `.xlsx`, `.docx`, `.pptx`. Công cụ chạy trên máy của bạn và trả biên nhận JSON sau mỗi lệnh thành công. Bạn cũng có thể gõ lệnh trực tiếp trong terminal.
 
+## Benchmark
+
+<a href="docs/BENCHMARKS.vi.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/summary-vi-dark.svg">
+  <img src="docs/benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,14 giây và 29 MiB, openpyxl 2,77 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
+</picture>
+</a>
+
+- **Nhẹ với sheet bị kéo giãn.** `read` chỉ duyệt những ô thật sự tồn tại, nên sheet khai vùng rộng hơn dữ liệu nhiều lần vẫn đọc nhanh.
+- **Công thức vẫn đúng khi đổi cấu trúc.** Chèn hàng thì tham chiếu được cập nhật theo. openpyxl giữ nguyên tham chiếu cũ nên tổng bị sai.
+- **Chậm hơn khi chỉ sửa vài chữ.** python-docx và python-pptx mất khoảng 0,1 giây, toolkit mất 0,1–0,2 giây vì còn kiểm tra file trước và sau khi sửa.
+
+**[Xem toàn bộ benchmark →](docs/BENCHMARKS.vi.md)** Có file tới 390.082 công thức, phép thử trên file thật và script để tự chạy lại.
+
 ## Làm được gì
 
 | Lệnh | Công dụng |
@@ -74,18 +89,6 @@ python3 -P office.py read --input budget.xlsx --range A1:C7
 python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-v2.xlsx
 python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
 ```
-
-## Benchmark
-
-Đo trên bản 0.6.0 với dữ liệu tự tạo, trung vị năm lượt trên máy Intel Core i5-12400:
-
-| Việc | Bộ công cụ | openpyxl |
-|---|---|---|
-| Đọc 300 giá trị trên sheet khai vùng tới hàng 50.000 | 0,14 giây, 29 MiB | 2,77 giây, 287 MiB |
-| Sửa 3 ô trong file 20.001 công thức rồi tính lại | 3,40 giây, đúng | 3,57 giây, đúng |
-| Chèn một hàng vào cùng file | 3,07 giây, tổng đúng | 0,61 giây khi chưa tính lại; tính lại thì tổng sai |
-
-Khi chỉ sửa vài chữ trong Word và PowerPoint, python-docx và python-pptx nhanh hơn, vì bộ công cụ còn kiểm tra file trước và sau khi sửa. Xem [toàn bộ kết quả](docs/BENCHMARKS.vi.md), gồm cả các lần đo cũ và cách tự chạy lại.
 
 ## Giới hạn
 

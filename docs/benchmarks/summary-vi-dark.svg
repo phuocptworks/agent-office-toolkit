@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 326" width="960" height="326" role="img" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif"><title>Đọc 300 giá trị trên sheet khai vùng tới hàng 50.000</title>
+<rect x="0.5" y="0.5" width="611" height="289" rx="12" fill="#191919" stroke="#303030"/>
+<text x="28" y="40" font-size="16" font-weight="600" fill="#efefef">Đọc 300 giá trị trên sheet khai vùng tới hàng 50.000</text>
+<text x="28" y="104" font-size="27" font-weight="700" fill="#efefef">Nhanh gấp 20 lần</text>
+<text x="28" y="152" font-size="15" font-weight="400" fill="#9c9c9c">Agent Office Toolkit</text>
+<path d="M28 161h4.4q4 0 4 4v12q0 4 -4 4h-4.4z" fill="#338ced"/>
+<path d="M28 158v26" stroke="#474747"/>
+<text x="44.4" y="177" font-size="16" font-weight="600" fill="#efefef">0,14 giây</text>
+<text x="28" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
+<path d="M28 217h162.0q4 0 4 4v12q0 4 -4 4h-162.0z" fill="#e76624"/>
+<path d="M28 214v26" stroke="#474747"/>
+<text x="202.0" y="233" font-size="16" font-weight="600" fill="#efefef">2,77 giây</text>
+<text x="322" y="104" font-size="27" font-weight="700" fill="#efefef">RAM ít hơn 10 lần</text>
+<text x="322" y="152" font-size="15" font-weight="400" fill="#9c9c9c">Agent Office Toolkit</text>
+<path d="M322 161h12.5q4 0 4 4v12q0 4 -4 4h-12.5z" fill="#338ced"/>
+<path d="M322 158v26" stroke="#474747"/>
+<text x="346.5" y="177" font-size="16" font-weight="600" fill="#efefef">29 MiB</text>
+<text x="322" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
+<path d="M322 217h162.0q4 0 4 4v12q0 4 -4 4h-162.0z" fill="#e76624"/>
+<path d="M322 214v26" stroke="#474747"/>
+<text x="496.0" y="233" font-size="16" font-weight="600" fill="#efefef">287 MiB</text>
+<rect x="628.5" y="0.5" width="331" height="289" rx="12" fill="#191919" stroke="#303030"/>
+<text x="656" y="40" font-size="16" font-weight="600" fill="#efefef">Chèn một hàng rồi kiểm tra tổng</text>
+<text x="656" y="104" font-size="27" font-weight="700" fill="#efefef">Tổng đúng</text>
+<g transform="translate(669 157)"><circle r="13" fill="#0aac23"/><path d="M-6 0l4 5 8-9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="694" y="152" font-size="15" font-weight="400" fill="#9c9c9c">Agent Office Toolkit</text>
+<text x="694" y="174" font-size="19" font-weight="600" fill="#efefef">6.851.672</text>
+<g transform="translate(669 213)"><circle r="13" fill="#dc3c3d"/><path d="M-5-5l10 10M5-5l-10 10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="694" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
+<text x="694" y="230" font-size="19" font-weight="600" fill="#efefef">6.851.572</text>
+<text x="656" y="266" font-size="14" font-weight="400" fill="#9c9c9c">Số của openpyxl là sau khi tính lại</text>
+<text x="4" y="316" font-size="14" font-weight="400" fill="#9c9c9c">Bản 0.6.0 · trung vị 5 lượt · Intel Core i5-12400 · dữ liệu tự tạo · openpyxl ở chế độ thường</text>
+</svg>

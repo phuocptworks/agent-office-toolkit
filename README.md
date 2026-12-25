@@ -4,6 +4,21 @@
 
 A command-line toolkit that lets AI coding agents (Claude Code, Codex and others) create, read, edit, compare and render `.xlsx`, `.docx` and `.pptx` files. It runs locally and prints a JSON receipt for each successful command. You can also use it directly from a terminal.
 
+## Benchmarks
+
+<a href="docs/BENCHMARKS.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/summary-en-dark.svg">
+  <img src="docs/benchmarks/summary-en-light.svg" width="960" alt="Reading 300 values from a stretched sheet: toolkit 0.14 s and 29 MiB, openpyxl 2.77 s and 287 MiB. Total after inserting a row: toolkit correct, openpyxl wrong.">
+</picture>
+</a>
+
+- **Light on stretched sheets.** `read` visits only the cells that exist, so a sheet declared far beyond its data stays cheap to open.
+- **Formulas survive structural edits.** Inserting a row updates the references. openpyxl leaves them unchanged, so the total goes wrong.
+- **Slower on tiny text edits.** python-docx and python-pptx take about 0.1 s and the toolkit 0.1–0.2 s, because it also checks and verifies the file.
+
+**[See all benchmarks →](docs/BENCHMARKS.md)** Includes files with up to 390,082 formulas, tests on real files, and a script to run it yourself.
+
 ## What it does
 
 | Command | Purpose |
@@ -74,18 +89,6 @@ Change a cell by saving this as `edits.json`:
 python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-v2.xlsx
 python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
 ```
-
-## Benchmarks
-
-Measured on version 0.6.0 with invented data, median of five runs on an Intel Core i5-12400:
-
-| Task | Toolkit | openpyxl |
-|---|---|---|
-| Read 300 values on a sheet declared down to row 50,000 | 0.14 s, 29 MiB | 2.77 s, 287 MiB |
-| Edit 3 cells among 20,001 formulas and recalculate | 3.40 s, correct | 3.57 s, correct |
-| Insert a row in the same workbook | 3.07 s, correct total | 0.61 s without recalculation; wrong total once recalculated |
-
-For small Word and PowerPoint text changes, python-docx and python-pptx are faster, because the toolkit also checks and verifies the file. See [all benchmarks](docs/BENCHMARKS.md), including older results and how to run them yourself.
 
 ## Limits
 
