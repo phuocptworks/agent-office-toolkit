@@ -1,3 +1,5 @@
+![Agent Office Toolkit: chèn thêm một hàng, tổng vẫn đúng. Toolkit cập nhật công thức và ra 1.950,50; openpyxl giữ vùng cũ và ra 1.200,50.](docs/assets/hero-vi.png)
+
 # Agent Office Toolkit
 
 [English](README.md) · **Tiếng Việt**

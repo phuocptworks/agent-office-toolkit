@@ -1,3 +1,5 @@
+![Agent Office Toolkit: insert a row and the total still adds up. The toolkit updates the formula and returns 1,950.50; openpyxl keeps the old range and returns 1,200.50.](docs/assets/hero-en.png)
+
 # Agent Office Toolkit
 
 **English** · [Tiếng Việt](README.vi.md)
