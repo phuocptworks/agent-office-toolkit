@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OFFICE = [sys.executable, "-P", str(ROOT / "office.py")]
 ROWS = 10_000
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 
 
 def office(*args):
@@ -146,6 +147,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--label", nargs=2, metavar=("EN", "VI"), default=[VERSION, VERSION],
+                        help="Version name shown on the charts, in English and Vietnamese")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output file")
@@ -212,7 +215,7 @@ def main():
     import docx, openpyxl, pptx
     cpu = next((line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                 if line.startswith("model name")), "unknown")
-    report = {"system": {"cpu": cpu, "os": platform.system(), "python": platform.python_version(),
+    report = {"label": dict(zip(("en", "vi"), args.label)), "system": {"cpu": cpu, "os": platform.system(), "python": platform.python_version(),
                          "openpyxl": openpyxl.__version__, "python_docx": docx.__version__,
                          "python_pptx": pptx.__version__}, "results": results, "checks": checks}
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

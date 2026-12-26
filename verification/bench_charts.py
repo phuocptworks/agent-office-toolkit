@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Draw the SVG charts used by README and docs/BENCHMARKS from a bench_public.py result.
+"""Draw the SVG charts used by README and docs/BENCHMARKS from the benchmark results.
 
-Usage: python3 -P verification/bench_charts.py docs/benchmarks/2026-12-25-v0.6.0.json
-Writes docs/benchmarks/{summary,tasks}-{en,vi}-{light,dark}.svg, replacing the old ones.
+Usage: python3 -P verification/bench_charts.py PUBLIC.json [PREFIXED_OLD.json PREFIXED_NEW.json]
+PUBLIC comes from bench_public.py, the other two from bench_prefixed.py on two versions.
+Writes docs/benchmarks/{summary,tasks,prefixed}-{en,vi}-{light,dark}.svg, replacing the old ones.
+The version shown is the "label" of each result file, for example "0.6.0".
 """
 import json
 from pathlib import Path
@@ -21,20 +23,24 @@ WORDS = {
         read="Read 300 values from a sheet declared down to row 50,000",
         faster="{}× faster", memory="{}× less memory", insert="Insert a row, then check the total",
         right="Correct total", recalculated="openpyxl result is after recalculation",
-        foot="Version 0.6.0 · median of {} runs · Intel Core i5-12400 · invented data · openpyxl in normal mode",
+        foot="Version {} · median of {} runs · Intel Core i5-12400 · invented data · openpyxl in normal mode",
         excel="Edit 3 cells among 20,001 formulas", excel_sub="Seconds, with recalculated results. Shorter is better.",
         text="Replace text in a small file", text_sub="Seconds. The toolkit also verifies the file.",
         batch="Toolkit, 1 batch", batches="Toolkit, 3 batches", recalc="openpyxl + recalculation",
-        s="s"),
+        prefixed="Change a column width when the sheet XML uses a prefix", prefixed_time="Seconds. Shorter is better.",
+        prefixed_memory="Memory by sheet size", prefixed_memory_sub="Peak MiB, version {}.",
+        cells="{} cells, version {}", size="{} cells", s="s"),
     "vi": dict(
         read="Đọc 300 giá trị trên sheet khai vùng tới hàng 50.000",
         faster="Nhanh gấp {} lần", memory="RAM ít hơn {} lần", insert="Chèn một hàng rồi kiểm tra tổng",
         right="Tổng đúng", recalculated="Số của openpyxl là sau khi tính lại",
-        foot="Bản 0.6.0 · trung vị {} lượt · Intel Core i5-12400 · dữ liệu tự tạo · openpyxl ở chế độ thường",
+        foot="Bản {} · trung vị {} lượt · Intel Core i5-12400 · dữ liệu tự tạo · openpyxl ở chế độ thường",
         excel="Sửa 3 ô trong file 20.001 công thức", excel_sub="Giây, đã tính lại kết quả. Càng ngắn càng tốt.",
         text="Thay chữ trong file nhỏ", text_sub="Giây. Toolkit còn kiểm lại file sau khi sửa.",
         batch="Toolkit, 1 lô", batches="Toolkit, 3 lô", recalc="openpyxl + tính lại",
-        s="giây"),
+        prefixed="Đổi độ rộng cột khi XML của sheet có tiền tố", prefixed_time="Giây. Càng ngắn càng tốt.",
+        prefixed_memory="RAM theo cỡ sheet", prefixed_memory_sub="Đỉnh MiB, bản {}.",
+        cells="{} ô, bản {}", size="{} ô", s="giây"),
 }
 
 
@@ -94,7 +100,7 @@ def summary(data, lang, theme):
         d.text(694, y, label, 15, "soft")
         d.text(694, y + 22, d.number(value), 19, "ink", 600)
     d.text(656, 266, t["recalculated"], 14, "soft")
-    d.text(4, 316, t["foot"].format(tool["runs"]), 14, "soft")
+    d.text(4, 316, t["foot"].format(data["label"][lang], tool["runs"]), 14, "soft")
     d.save(f"summary-{lang}-{theme}.svg", t["read"])
 
 
@@ -116,9 +122,27 @@ def tasks(data, lang, theme):
     d.save(f"tasks-{lang}-{theme}.svg", f"{t['excel']}. {t['text']}")
 
 
+def prefixed(old, new, lang, theme):
+    d, t = Drawing(960, 332, theme, lang), WORDS[lang]
+    case = lambda data, cells: data["results"][f"{cells}_width_prefixed"]
+    shared = [c for c in old["checks"] if c in new["checks"]][-2:]
+    for x, title, sub in ((0, t["prefixed"], t["prefixed_time"]),
+                          (488, t["prefixed_memory"], t["prefixed_memory_sub"].format(new["label"][lang]))):
+        d.card(x, 0, 472, 332)
+        d.text(x + 28, 40, title, 17, "ink", 700)
+        d.text(x + 28, 64, sub, 15, "soft")
+    d.bars(28, 110, 320, [(t["cells"].format(d.number(int(c)), data["label"][lang]), case(data, c)["seconds"], color)
+                          for c in shared for data, color in ((old, "other"), (new, "toolkit"))], t["s"], 2, 54)
+    d.bars(516, 110, 320, [(t["size"].format(d.number(int(c))), case(new, c)["peak_mib"], "toolkit")
+                           for c in new["checks"]][-4:], "MiB", 0, 54)
+    d.save(f"prefixed-{lang}-{theme}.svg", t["prefixed"])
+
+
 if __name__ == "__main__":
-    result = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    result, *versions = [json.loads(Path(name).read_text(encoding="utf-8")) for name in sys.argv[1:]]
     for language in WORDS:
         for mode in THEMES:
             summary(result, language, mode)
             tasks(result, language, mode)
+            if versions:
+                prefixed(*versions, language, mode)

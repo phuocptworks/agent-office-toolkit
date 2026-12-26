@@ -11,7 +11,7 @@ A command-line toolkit that lets AI coding agents (Claude Code, Codex and others
 <a href="docs/BENCHMARKS.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/summary-en-dark.svg">
-  <img src="docs/benchmarks/summary-en-light.svg" width="960" alt="Reading 300 values from a stretched sheet: toolkit 0.14 s and 29 MiB, openpyxl 2.77 s and 287 MiB. Total after inserting a row: toolkit correct, openpyxl wrong.">
+  <img src="docs/benchmarks/summary-en-light.svg" width="960" alt="Reading 300 values from a stretched sheet: toolkit 0.10 s and 29 MiB, openpyxl 2.53 s and 287 MiB. Total after inserting a row: toolkit correct, openpyxl wrong.">
 </picture>
 </a>
 

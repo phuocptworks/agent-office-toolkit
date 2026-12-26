@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 326" width="960" height="326" role="img" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif"><title>Read 300 values from a sheet declared down to row 50,000</title>
 <rect x="0.5" y="0.5" width="611" height="289" rx="12" fill="#191919" stroke="#303030"/>
 <text x="28" y="40" font-size="16" font-weight="600" fill="#efefef">Read 300 values from a sheet declared down to row 50,000</text>
-<text x="28" y="104" font-size="27" font-weight="700" fill="#efefef">20× faster</text>
+<text x="28" y="104" font-size="27" font-weight="700" fill="#efefef">26× faster</text>
 <text x="28" y="152" font-size="15" font-weight="400" fill="#9c9c9c">Agent Office Toolkit</text>
-<path d="M28 161h4.4q4 0 4 4v12q0 4 -4 4h-4.4z" fill="#338ced"/>
+<path d="M28 161h2.4q4 0 4 4v12q0 4 -4 4h-2.4z" fill="#338ced"/>
 <path d="M28 158v26" stroke="#474747"/>
-<text x="44.4" y="177" font-size="16" font-weight="600" fill="#efefef">0.14 s</text>
+<text x="42.4" y="177" font-size="16" font-weight="600" fill="#efefef">0.10 s</text>
 <text x="28" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
 <path d="M28 217h162.0q4 0 4 4v12q0 4 -4 4h-162.0z" fill="#e76624"/>
 <path d="M28 214v26" stroke="#474747"/>
-<text x="202.0" y="233" font-size="16" font-weight="600" fill="#efefef">2.77 s</text>
+<text x="202.0" y="233" font-size="16" font-weight="600" fill="#efefef">2.53 s</text>
 <text x="322" y="104" font-size="27" font-weight="700" fill="#efefef">10× less memory</text>
 <text x="322" y="152" font-size="15" font-weight="400" fill="#9c9c9c">Agent Office Toolkit</text>
-<path d="M322 161h12.5q4 0 4 4v12q0 4 -4 4h-12.5z" fill="#338ced"/>
+<path d="M322 161h12.7q4 0 4 4v12q0 4 -4 4h-12.7z" fill="#338ced"/>
 <path d="M322 158v26" stroke="#474747"/>
-<text x="346.5" y="177" font-size="16" font-weight="600" fill="#efefef">29 MiB</text>
+<text x="346.7" y="177" font-size="16" font-weight="600" fill="#efefef">29 MiB</text>
 <text x="322" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
 <path d="M322 217h162.0q4 0 4 4v12q0 4 -4 4h-162.0z" fill="#e76624"/>
 <path d="M322 214v26" stroke="#474747"/>
@@ -29,5 +29,5 @@
 <text x="694" y="208" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl</text>
 <text x="694" y="230" font-size="19" font-weight="600" fill="#efefef">6,851,572</text>
 <text x="656" y="266" font-size="14" font-weight="400" fill="#9c9c9c">openpyxl result is after recalculation</text>
-<text x="4" y="316" font-size="14" font-weight="400" fill="#9c9c9c">Version 0.6.0 · median of 5 runs · Intel Core i5-12400 · invented data · openpyxl in normal mode</text>
+<text x="4" y="316" font-size="14" font-weight="400" fill="#9c9c9c">Version after 0.6.0 · median of 5 runs · Intel Core i5-12400 · invented data · openpyxl in normal mode</text>
 </svg>

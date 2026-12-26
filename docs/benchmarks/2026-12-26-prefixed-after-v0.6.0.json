@@ -1,0 +1,961 @@
+{
+  "label": {
+    "en": "after 0.6.0",
+    "vi": "sau 0.6.0"
+  },
+  "system": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+    "os": "Linux",
+    "python": "3.12.3",
+    "openpyxl": "3.1.5",
+    "python_docx": "1.2.0",
+    "python_pptx": "1.0.2"
+  },
+  "memory": "cgroup",
+  "memory_mib": 6144,
+  "statistics": "seconds chỉ tính lượt thành công; peak_mib tính mọi lượt có measurement; samples giữ lượt chạm trần",
+  "results": {
+    "100000_width_normal": {
+      "status": "ok",
+      "seconds": 1.123747,
+      "min": 1.115609,
+      "max": 1.152977,
+      "peak_mib": 39.816,
+      "worksheet_xml_mib": 2.510354,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 1.123747,
+          "peak_mib": 39.816
+        },
+        {
+          "status": "ok",
+          "seconds": 1.152977,
+          "peak_mib": 39.48
+        },
+        {
+          "status": "ok",
+          "seconds": 1.115609,
+          "peak_mib": 39.957
+        }
+      ],
+      "checks": [
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        }
+      ],
+      "reasons": []
+    },
+    "100000_width_prefixed": {
+      "status": "ok",
+      "seconds": 1.380452,
+      "min": 1.354016,
+      "max": 1.386176,
+      "peak_mib": 38.867,
+      "worksheet_xml_mib": 3.29239,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 1.380452,
+          "peak_mib": 39.102
+        },
+        {
+          "status": "ok",
+          "seconds": 1.386176,
+          "peak_mib": 38.613
+        },
+        {
+          "status": "ok",
+          "seconds": 1.354016,
+          "peak_mib": 38.867
+        }
+      ],
+      "checks": [
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        }
+      ],
+      "reasons": []
+    },
+    "100000_set_normal": {
+      "status": "ok",
+      "seconds": 3.792558,
+      "min": 3.712474,
+      "max": 3.840154,
+      "peak_mib": 137.781,
+      "worksheet_xml_mib": 2.510354,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 3.840154,
+          "peak_mib": 138.406
+        },
+        {
+          "status": "ok",
+          "seconds": 3.792558,
+          "peak_mib": 137.73
+        },
+        {
+          "status": "ok",
+          "seconds": 3.712474,
+          "peak_mib": 137.781
+        }
+      ],
+      "checks": [
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        },
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        },
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        }
+      ],
+      "reasons": []
+    },
+    "100000_set_prefixed": {
+      "status": "ok",
+      "seconds": 4.118246,
+      "min": 4.01927,
+      "max": 4.147097,
+      "peak_mib": 142.469,
+      "worksheet_xml_mib": 3.29239,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 4.01927,
+          "peak_mib": 142.297
+        },
+        {
+          "status": "ok",
+          "seconds": 4.118246,
+          "peak_mib": 142.469
+        },
+        {
+          "status": "ok",
+          "seconds": 4.147097,
+          "peak_mib": 142.492
+        }
+      ],
+      "checks": [
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        },
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        },
+        {
+          "cells": 100000,
+          "A1": 999,
+          "sha256": "e5b5bd9da5966c781b1b9a68e6cf3c98a35dc30f7619968b9423955fec0aa13e"
+        }
+      ],
+      "reasons": []
+    },
+    "100000_normalize": {
+      "status": "ok",
+      "seconds": 0.327905,
+      "min": 0.318988,
+      "max": 0.328778,
+      "peak_mib": 32.055,
+      "worksheet_xml_mib": 3.29239,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 0.328778,
+          "peak_mib": 32.059
+        },
+        {
+          "status": "ok",
+          "seconds": 0.327905,
+          "peak_mib": 31.809
+        },
+        {
+          "status": "ok",
+          "seconds": 0.318988,
+          "peak_mib": 32.055
+        }
+      ],
+      "checks": [
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        },
+        {
+          "cells": 100000,
+          "A1": 1,
+          "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+        }
+      ],
+      "reasons": []
+    },
+    "200000_width_normal": {
+      "status": "ok",
+      "seconds": 2.270224,
+      "min": 2.262053,
+      "max": 2.469746,
+      "peak_mib": 45.992,
+      "worksheet_xml_mib": 5.04238,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 2.469746,
+          "peak_mib": 45.684
+        },
+        {
+          "status": "ok",
+          "seconds": 2.270224,
+          "peak_mib": 46.02
+        },
+        {
+          "status": "ok",
+          "seconds": 2.262053,
+          "peak_mib": 45.992
+        }
+      ],
+      "checks": [
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        }
+      ],
+      "reasons": []
+    },
+    "200000_width_prefixed": {
+      "status": "ok",
+      "seconds": 2.661981,
+      "min": 2.653836,
+      "max": 2.743721,
+      "peak_mib": 49.145,
+      "worksheet_xml_mib": 6.606429,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 2.743721,
+          "peak_mib": 49.145
+        },
+        {
+          "status": "ok",
+          "seconds": 2.653836,
+          "peak_mib": 49.215
+        },
+        {
+          "status": "ok",
+          "seconds": 2.661981,
+          "peak_mib": 48.988
+        }
+      ],
+      "checks": [
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        }
+      ],
+      "reasons": []
+    },
+    "200000_set_normal": {
+      "status": "ok",
+      "seconds": 6.463796,
+      "min": 6.443073,
+      "max": 6.532279,
+      "peak_mib": 163.625,
+      "worksheet_xml_mib": 5.04238,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 6.443073,
+          "peak_mib": 163.625
+        },
+        {
+          "status": "ok",
+          "seconds": 6.532279,
+          "peak_mib": 162.309
+        },
+        {
+          "status": "ok",
+          "seconds": 6.463796,
+          "peak_mib": 163.781
+        }
+      ],
+      "checks": [
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        },
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        },
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        }
+      ],
+      "reasons": []
+    },
+    "200000_set_prefixed": {
+      "status": "ok",
+      "seconds": 7.005737,
+      "min": 6.875529,
+      "max": 7.094828,
+      "peak_mib": 164.227,
+      "worksheet_xml_mib": 6.606429,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 6.875529,
+          "peak_mib": 163.699
+        },
+        {
+          "status": "ok",
+          "seconds": 7.094828,
+          "peak_mib": 164.227
+        },
+        {
+          "status": "ok",
+          "seconds": 7.005737,
+          "peak_mib": 164.41
+        }
+      ],
+      "checks": [
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        },
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        },
+        {
+          "cells": 200000,
+          "A1": 999,
+          "sha256": "e87a66ac1b6d487953a72e8c76f369e3b6a7f04c2bcb659c7d634044bdac92fa"
+        }
+      ],
+      "reasons": []
+    },
+    "200000_normalize": {
+      "status": "ok",
+      "seconds": 0.598379,
+      "min": 0.590429,
+      "max": 0.67461,
+      "peak_mib": 40.496,
+      "worksheet_xml_mib": 6.606429,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 0.590429,
+          "peak_mib": 40.496
+        },
+        {
+          "status": "ok",
+          "seconds": 0.67461,
+          "peak_mib": 40.445
+        },
+        {
+          "status": "ok",
+          "seconds": 0.598379,
+          "peak_mib": 40.75
+        }
+      ],
+      "checks": [
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        },
+        {
+          "cells": 200000,
+          "A1": 1,
+          "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+        }
+      ],
+      "reasons": []
+    },
+    "500000_width_normal": {
+      "status": "ok",
+      "seconds": 5.227515,
+      "min": 5.213187,
+      "max": 5.230207,
+      "peak_mib": 72.211,
+      "worksheet_xml_mib": 12.938804,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 5.227515,
+          "peak_mib": 71.844
+        },
+        {
+          "status": "ok",
+          "seconds": 5.230207,
+          "peak_mib": 72.211
+        },
+        {
+          "status": "ok",
+          "seconds": 5.213187,
+          "peak_mib": 72.34
+        }
+      ],
+      "checks": [
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        }
+      ],
+      "reasons": []
+    },
+    "500000_width_prefixed": {
+      "status": "ok",
+      "seconds": 6.495231,
+      "min": 6.375913,
+      "max": 6.586139,
+      "peak_mib": 74.562,
+      "worksheet_xml_mib": 16.848891,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 6.495231,
+          "peak_mib": 74.562
+        },
+        {
+          "status": "ok",
+          "seconds": 6.375913,
+          "peak_mib": 74.605
+        },
+        {
+          "status": "ok",
+          "seconds": 6.586139,
+          "peak_mib": 74.527
+        }
+      ],
+      "checks": [
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        }
+      ],
+      "reasons": []
+    },
+    "500000_set_normal": {
+      "status": "ok",
+      "seconds": 14.86141,
+      "min": 14.520261,
+      "max": 14.98165,
+      "peak_mib": 225.0,
+      "worksheet_xml_mib": 12.938804,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 14.86141,
+          "peak_mib": 225.176
+        },
+        {
+          "status": "ok",
+          "seconds": 14.98165,
+          "peak_mib": 224.629
+        },
+        {
+          "status": "ok",
+          "seconds": 14.520261,
+          "peak_mib": 225.0
+        }
+      ],
+      "checks": [
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        },
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        },
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        }
+      ],
+      "reasons": []
+    },
+    "500000_set_prefixed": {
+      "status": "ok",
+      "seconds": 15.901952,
+      "min": 15.809411,
+      "max": 16.627518,
+      "peak_mib": 225.461,
+      "worksheet_xml_mib": 16.848891,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 16.627518,
+          "peak_mib": 225.457
+        },
+        {
+          "status": "ok",
+          "seconds": 15.901952,
+          "peak_mib": 225.75
+        },
+        {
+          "status": "ok",
+          "seconds": 15.809411,
+          "peak_mib": 225.461
+        }
+      ],
+      "checks": [
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        },
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        },
+        {
+          "cells": 500000,
+          "A1": 999,
+          "sha256": "4a2aecfa9affd31d177395f7e02ad6c25789c7b9c828cc183d0ce207a7718f0d"
+        }
+      ],
+      "reasons": []
+    },
+    "500000_normalize": {
+      "status": "ok",
+      "seconds": 1.414623,
+      "min": 1.408135,
+      "max": 1.491987,
+      "peak_mib": 66.973,
+      "worksheet_xml_mib": 16.848891,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 1.408135,
+          "peak_mib": 67.207
+        },
+        {
+          "status": "ok",
+          "seconds": 1.491987,
+          "peak_mib": 66.973
+        },
+        {
+          "status": "ok",
+          "seconds": 1.414623,
+          "peak_mib": 66.973
+        }
+      ],
+      "checks": [
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        },
+        {
+          "cells": 500000,
+          "A1": 1,
+          "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+        }
+      ],
+      "reasons": []
+    },
+    "1000000_width_normal": {
+      "status": "ok",
+      "seconds": 10.409309,
+      "min": 10.343138,
+      "max": 10.427537,
+      "peak_mib": 115.859,
+      "worksheet_xml_mib": 26.099509,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 10.427537,
+          "peak_mib": 116.066
+        },
+        {
+          "status": "ok",
+          "seconds": 10.409309,
+          "peak_mib": 115.75
+        },
+        {
+          "status": "ok",
+          "seconds": 10.343138,
+          "peak_mib": 115.859
+        }
+      ],
+      "checks": [
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        }
+      ],
+      "reasons": []
+    },
+    "1000000_width_prefixed": {
+      "status": "ok",
+      "seconds": 12.81723,
+      "min": 12.75331,
+      "max": 12.994453,
+      "peak_mib": 131.195,
+      "worksheet_xml_mib": 33.919662,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 12.75331,
+          "peak_mib": 131.238
+        },
+        {
+          "status": "ok",
+          "seconds": 12.81723,
+          "peak_mib": 131.078
+        },
+        {
+          "status": "ok",
+          "seconds": 12.994453,
+          "peak_mib": 131.195
+        }
+      ],
+      "checks": [
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        }
+      ],
+      "reasons": []
+    },
+    "1000000_set_normal": {
+      "status": "ok",
+      "seconds": 28.245358,
+      "min": 27.925319,
+      "max": 28.355397,
+      "peak_mib": 257.613,
+      "worksheet_xml_mib": 26.099509,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 28.245358,
+          "peak_mib": 257.773
+        },
+        {
+          "status": "ok",
+          "seconds": 27.925319,
+          "peak_mib": 257.613
+        },
+        {
+          "status": "ok",
+          "seconds": 28.355397,
+          "peak_mib": 257.254
+        }
+      ],
+      "checks": [
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        },
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        },
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        }
+      ],
+      "reasons": []
+    },
+    "1000000_set_prefixed": {
+      "status": "ok",
+      "seconds": 30.674931,
+      "min": 30.664103,
+      "max": 31.676021,
+      "peak_mib": 257.578,
+      "worksheet_xml_mib": 33.919662,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 30.674931,
+          "peak_mib": 256.891
+        },
+        {
+          "status": "ok",
+          "seconds": 31.676021,
+          "peak_mib": 257.578
+        },
+        {
+          "status": "ok",
+          "seconds": 30.664103,
+          "peak_mib": 257.629
+        }
+      ],
+      "checks": [
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        },
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        },
+        {
+          "cells": 1000000,
+          "A1": 999,
+          "sha256": "494c42b308282a0ba331d59361f58519e7827d036a2a6a51cd724c1aeff8f46d"
+        }
+      ],
+      "reasons": []
+    },
+    "1000000_normalize": {
+      "status": "ok",
+      "seconds": 2.773494,
+      "min": 2.765902,
+      "max": 2.82758,
+      "peak_mib": 127.355,
+      "worksheet_xml_mib": 33.919662,
+      "runs": 3,
+      "successful_runs": 3,
+      "memory": "cgroup",
+      "samples": [
+        {
+          "status": "ok",
+          "seconds": 2.765902,
+          "peak_mib": 127.355
+        },
+        {
+          "status": "ok",
+          "seconds": 2.82758,
+          "peak_mib": 127.215
+        },
+        {
+          "status": "ok",
+          "seconds": 2.773494,
+          "peak_mib": 127.559
+        }
+      ],
+      "checks": [
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        },
+        {
+          "cells": 1000000,
+          "A1": 1,
+          "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+        }
+      ],
+      "reasons": []
+    }
+  },
+  "checks": {
+    "100000": {
+      "cells": 100000,
+      "A1": 1,
+      "sha256": "67ab12cc63edf918f9c60fdb2c1f5ab400c57dfa2fbc2f4211cdda74780a23f7"
+    },
+    "200000": {
+      "cells": 200000,
+      "A1": 1,
+      "sha256": "4cd8e1132c411641afecde17b535c9f9f4acbb2ccfb7686c01bab3761f34443f"
+    },
+    "500000": {
+      "cells": 500000,
+      "A1": 1,
+      "sha256": "8dde53f6e9f4e7b5a6f1a9aa64592e79c5d47454ec15cbe4d3e273f194b5d45e"
+    },
+    "1000000": {
+      "cells": 1000000,
+      "A1": 1,
+      "sha256": "f1f8b9bb54b958e968fc5d9bd30ac59e494005a0f4b8def5f09ed1a134dfe17b"
+    }
+  }
+}

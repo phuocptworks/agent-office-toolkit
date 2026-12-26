@@ -4,21 +4,22 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/summary-en-dark.svg">
-  <img src="benchmarks/summary-en-light.svg" width="960" alt="Reading 300 values from a stretched sheet: toolkit 0.14 s and 29 MiB, openpyxl 2.77 s and 287 MiB. Total after inserting a row: toolkit correct, openpyxl wrong.">
+  <img src="benchmarks/summary-en-light.svg" width="960" alt="Reading 300 values from a stretched sheet: toolkit 0.10 s and 29 MiB, openpyxl 2.53 s and 287 MiB. Total after inserting a row: toolkit correct, openpyxl wrong.">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/tasks-en-dark.svg">
-  <img src="benchmarks/tasks-en-light.svg" width="960" alt="Editing 3 cells: toolkit 3.40 s in one batch, openpyxl with recalculation 3.57 s, toolkit 9.93 s in three batches. Replacing text: Word 0.14 s against 0.08 s with python-docx, PowerPoint 0.21 s against 0.12 s with python-pptx.">
+  <img src="benchmarks/tasks-en-light.svg" width="960" alt="Editing 3 cells: toolkit 3.03 s in one batch, openpyxl with recalculation 3.37 s, toolkit 8.74 s in three batches. Replacing text: Word 0.13 s against 0.08 s with python-docx, PowerPoint 0.20 s against 0.11 s with python-pptx.">
 </picture>
 
 | | Result |
 |---|---|
-| 🟢 **Read a stretched sheet** | **20× faster, 10× less memory** than a plain openpyxl cell loop |
+| 🟢 **Read a stretched sheet** | **26× faster, 10× less memory** than a plain openpyxl cell loop |
 | 🟢 **Insert a row** | **Correct total.** openpyxl does not update formula references, so its total is wrong even after recalculation |
-| 🟡 **Edit cells and recalculate** | About the same time as openpyxl plus recalculation. LibreOffice takes most of it |
+| 🟢 **Large sheet with prefixed XML** | 1 million cells stay under 260 MiB, even with recalculation. On 200,000 cells, changing a column width is **10× faster** than in 0.6.0 |
+| 🟡 **Edit cells and recalculate** | About 10% faster than openpyxl plus recalculation. LibreOffice takes most of the time |
 | 🟡 **Split one edit into three** | About three times as long, so put related changes in one batch |
-| 🔴 **Change a little text in Word or PowerPoint** | Slower than python-docx and python-pptx: 0.14 s against 0.08 s on a small Word file, 0.53 s against 0.12 s on a long one (v0.3). The toolkit also checks the source, writes a new file and verifies it |
+| 🔴 **Change a little text in Word or PowerPoint** | Slower than python-docx and python-pptx: 0.13 s against 0.08 s on a small Word file, 0.53 s against 0.12 s on a long one (v0.3). The toolkit also checks the source, writes a new file and verifies it |
 
 > [!NOTE]
 > This page has two parts. Part 1 uses invented data and a script in this repo, so you can run it yourself. Part 2 collects earlier measurements made while the toolkit was being built. Most of those used private files that cannot be shared.
@@ -28,29 +29,33 @@
 > - **Cgroup peak:** memory charged to the whole process tree.
 > - **RSS peak:** resident memory of the largest single process, including shared libraries.
 
-## 1. Version 0.6.0, reproducible
+## 1. Code after version 0.6.0, reproducible
 
-Measured on 2026-12-25, five runs per case, each in a new process with a 2 GiB memory cap and no swap. Memory is the cgroup peak. The desktop had other light work running.
+These figures come from code newer than 0.6.0 that is not released yet. Version 0.6.0 was measured again in the same session, and every case was within 5% on time except creating a workbook (0.145 s against 0.129 s).
+
+### Against openpyxl, python-docx and python-pptx
+
+Measured on 2026-12-26, five runs per case, each in a new process with a 2 GiB memory cap and no swap. Memory is the cgroup peak. The desktop had other light work running.
 
 | Task | Method | Time (s) | Memory (MiB) | Result |
 |---|---|---:|---:|---|
-| Read 300 values, declared range `A1:Z50000` | Toolkit | 0.140 | 28.6 | |
-| | openpyxl, `iter_rows()` | 2.773 | 286.9 | |
-| Create a workbook with 40,000 cells, not recalculated | Toolkit | 0.175 | 46.0 | |
-| Edit 3 cells in a workbook with 20,001 formulas | Toolkit, one batch | 3.402 | 156.5 | Correct total |
-| | Toolkit, three batches | 9.928 | 157.5 | Correct total |
-| | openpyxl, then recalculate | 3.572 | 188.4 | Correct total |
-| | openpyxl, save only | 0.538 | 47.3 | No calculated values left in the file |
-| Insert a row in the same workbook | Toolkit | 3.074 | 159.5 | Correct total |
-| | openpyxl, no recalculation | 0.606 | 48.9 | Wrong total once recalculated |
-| Replace text in a small Word file | Toolkit | 0.137 | 32.0 | |
-| | python-docx | 0.082 | 22.8 | |
-| Replace text in a small PowerPoint file | Toolkit | 0.214 | 41.4 | |
-| | python-pptx | 0.116 | 28.6 | |
+| Read 300 values, declared range `A1:Z50000` | Toolkit | 0.097 | 28.8 | |
+| | openpyxl, `iter_rows()` | 2.528 | 287.0 | |
+| Create a workbook with 40,000 cells, not recalculated | Toolkit | 0.129 | 46.1 | |
+| Edit 3 cells in a workbook with 20,001 formulas | Toolkit, one batch | 3.027 | 161.0 | Correct total |
+| | Toolkit, three batches | 8.737 | 161.8 | Correct total |
+| | openpyxl, then recalculate | 3.369 | 194.4 | Correct total |
+| | openpyxl, save only | 0.515 | 47.4 | No calculated values left in the file |
+| Insert a row in the same workbook | Toolkit | 2.952 | 165.1 | Correct total |
+| | openpyxl, no recalculation | 0.563 | 49.2 | Wrong total once recalculated |
+| Replace text in a small Word file | Toolkit | 0.129 | 32.3 | |
+| | python-docx | 0.077 | 22.8 | |
+| Replace text in a small PowerPoint file | Toolkit | 0.198 | 41.3 | |
+| | python-pptx | 0.111 | 28.7 | |
 
 The openpyxl read is the common `for row in sheet.iter_rows()` loop in normal mode. Its `read_only=True` mode avoids this memory growth.
 
-Raw data, with the minimum and maximum of each case: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
+Raw data, with the minimum and maximum of each case: [2026-12-26-after-v0.6.0.json](benchmarks/2026-12-26-after-v0.6.0.json). The earlier run on 2026-12-25: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
 
 Run it yourself on Linux with a systemd user session. It takes about two minutes:
 
@@ -58,9 +63,37 @@ Run it yourself on Linux with a systemd user session. It takes about two minutes
 .venv/bin/python -P verification/bench_public.py --output my-results.json --runs 5
 ```
 
+### Large sheets with prefixed XML
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/prefixed-en-dark.svg">
+  <img src="benchmarks/prefixed-en-light.svg" width="960" alt="Changing a column width on a sheet with prefixed XML: 100,000 cells take 7.20 s in 0.6.0 and 1.38 s in the new code, 200,000 cells take 26.95 s and 2.66 s. Peak memory of the new code: 39 MiB at 100,000 cells, 131 MiB at 1 million cells.">
+</picture>
+
+Some programs write worksheets as `<x:worksheet>` instead of `<worksheet>`. The toolkit has to remove that prefix before editing. Version 0.6.0 did this with an XML tree, so doubling the sheet took four times as long. The new code rewrites the XML as a stream, so time grows in line with the number of cells.
+
+Three runs per case with a 6 GiB cap, on numbers in 20 columns. Changing a column width does not start LibreOffice. Editing a cell does.
+
+| Task | Cells | Plain XML | Prefixed XML | Prefixed, version 0.6.0 |
+|---|---:|---:|---:|---:|
+| Change one column width | 100,000 | 1.12 s / 40 MiB | 1.38 s / 39 MiB | 7.20 s / 99 MiB |
+| | 200,000 | 2.27 s / 46 MiB | 2.66 s / 49 MiB | 26.95 s / 170 MiB |
+| | 500,000 | 5.23 s / 72 MiB | 6.50 s / 75 MiB | not measured |
+| | 1,000,000 | 10.41 s / 116 MiB | 12.82 s / 131 MiB | not measured |
+| Edit one cell, then recalculate | 100,000 | 3.79 s / 138 MiB | 4.12 s / 142 MiB | 9.98 s / 196 MiB |
+| | 200,000 | 6.46 s / 164 MiB | 7.01 s / 164 MiB | 31.73 s / 276 MiB |
+| | 500,000 | 14.86 s / 225 MiB | 15.90 s / 225 MiB | not measured |
+| | 1,000,000 | 28.25 s / 258 MiB | 30.67 s / 258 MiB | not measured |
+
+Raw data: [new code](benchmarks/2026-12-26-prefixed-after-v0.6.0.json), [version 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). To run it yourself, allow about ten minutes:
+
+```sh
+.venv/bin/python -P verification/bench_prefixed.py --output my-prefixed.json
+```
+
 ## 2. Earlier measurements
 
-These come from older versions and were not repeated on 0.6.0. The files were private, so only their size is described.
+Except for the last item, these come from older versions and were not repeated. The files were private, so only their size is described.
 
 <details open>
 <summary><b>A real sheet that froze the machine (2026-12-24, v0.5)</b></summary>
@@ -145,21 +178,21 @@ Peak memory for the whole job was about 227 MiB (cgroup) in both cases, because 
 </details>
 
 <details>
-<summary><b>Behavior on real files (2026-12-24)</b></summary>
+<summary><b>Behavior on real files (2026-12-26)</b></summary>
 
-A row was inserted and then deleted on copies of 91 real Excel files, to see whether each file came back unchanged:
+A row was inserted and then deleted on copies of 250 real Excel files, to see whether each file came back unchanged. Of these, 155 were generated from one template, so the set is less varied than the number suggests.
 
-| Outcome | Files |
-|---|---:|
-| Identical | 67 |
-| Same content, equivalent notation | 4 |
-| Refused with a reason | 19 |
-| Already broken before the test | 1 |
+| Outcome | Version 0.6.0 | New code |
+|---|---:|---:|
+| Identical | 160 | 162 |
+| Same content, equivalent notation | 82 | 82 |
+| Refused with a reason | 8 | 6 |
 
-Version 0.6.0 then added support for threaded comments and some newer Excel features. The full set was not run again, but two smaller checks were:
+- **Equivalent notation:** for example `TRUE` becomes `TRUE()`, `1e-9` becomes `0.000000001`, or a secondary color that Excel ignores in conditional formatting is dropped.
+- **Two files can now be edited:** one already had broken `#REF!` formulas, the other had a formatting range that reaches the last row of the sheet.
+- **Six files are still refused:** two with queries, one with an external link, one from Google Sheets with threaded comments, and two that write `MAXIFS` without its `_xlfn.` prefix, so LibreOffice does not recognize it.
 
-- **12 files refused earlier:** 11 now accept a cell edit, and 9 come back unchanged after inserting and deleting a row.
-- **23 other files:** 21 passed the row check and 2 were refused.
+The test on 2026-12-24, before 0.6.0, used 91 files: 67 identical, 4 equivalent, 19 refused, 1 already broken. The two sets differ, so the numbers cannot be compared directly.
 
 Reading was checked separately in v0.5: on 60 Excel files with 413,684 cells, `read` matched openpyxl on values, formulas, bold text, RGB text colors and whether a cell has a fill.
 

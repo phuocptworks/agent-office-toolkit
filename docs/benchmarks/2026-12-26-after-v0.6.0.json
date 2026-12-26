@@ -1,0 +1,121 @@
+{
+  "label": {
+    "en": "after 0.6.0",
+    "vi": "sau 0.6.0"
+  },
+  "system": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+    "os": "Linux",
+    "python": "3.12.3",
+    "openpyxl": "3.1.5",
+    "python_docx": "1.2.0",
+    "python_pptx": "1.0.2"
+  },
+  "results": {
+    "read_stretched_toolkit": {
+      "seconds": 0.097,
+      "min": 0.097,
+      "max": 0.099,
+      "peak_mib": 28.8,
+      "runs": 5
+    },
+    "read_stretched_openpyxl": {
+      "seconds": 2.528,
+      "min": 2.466,
+      "max": 2.583,
+      "peak_mib": 287.0,
+      "runs": 5
+    },
+    "create_40000_cells": {
+      "seconds": 0.129,
+      "min": 0.127,
+      "max": 0.129,
+      "peak_mib": 46.1,
+      "runs": 5
+    },
+    "edit_3_cells_one_batch": {
+      "seconds": 3.027,
+      "min": 2.945,
+      "max": 3.113,
+      "peak_mib": 161.0,
+      "runs": 5
+    },
+    "edit_3_cells_three_batches": {
+      "seconds": 8.737,
+      "min": 8.585,
+      "max": 9.257,
+      "peak_mib": 161.8,
+      "runs": 5
+    },
+    "openpyxl_save_only": {
+      "seconds": 0.515,
+      "min": 0.51,
+      "max": 0.518,
+      "peak_mib": 47.4,
+      "runs": 5
+    },
+    "openpyxl_then_recalculate": {
+      "seconds": 3.369,
+      "min": 3.242,
+      "max": 3.425,
+      "peak_mib": 194.4,
+      "runs": 5
+    },
+    "insert_row_toolkit": {
+      "seconds": 2.952,
+      "min": 2.85,
+      "max": 2.986,
+      "peak_mib": 165.1,
+      "runs": 5
+    },
+    "insert_row_openpyxl": {
+      "seconds": 0.563,
+      "min": 0.545,
+      "max": 0.58,
+      "peak_mib": 49.2,
+      "runs": 5
+    },
+    "replace_text_docx_toolkit": {
+      "seconds": 0.129,
+      "min": 0.127,
+      "max": 0.14,
+      "peak_mib": 32.3,
+      "runs": 5
+    },
+    "replace_text_docx_library": {
+      "seconds": 0.077,
+      "min": 0.075,
+      "max": 0.088,
+      "peak_mib": 22.8,
+      "runs": 5
+    },
+    "replace_text_pptx_toolkit": {
+      "seconds": 0.198,
+      "min": 0.198,
+      "max": 0.234,
+      "peak_mib": 41.3,
+      "runs": 5
+    },
+    "replace_text_pptx_library": {
+      "seconds": 0.111,
+      "min": 0.109,
+      "max": 0.112,
+      "peak_mib": 28.7,
+      "runs": 5
+    }
+  },
+  "checks": {
+    "total_after_edit": {
+      "expected": 6874744,
+      "toolkit_one_batch": 6874744,
+      "toolkit_three_batches": 6874744,
+      "openpyxl_save_only": null,
+      "openpyxl_then_recalculate": 6874744
+    },
+    "total_after_insert_row": {
+      "expected": 6851672,
+      "toolkit": 6851672,
+      "openpyxl_after_recalculation": 6851572
+    }
+  }
+}

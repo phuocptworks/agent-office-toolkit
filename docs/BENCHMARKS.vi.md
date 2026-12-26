@@ -4,21 +4,22 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/summary-vi-dark.svg">
-  <img src="benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,14 giây và 29 MiB, openpyxl 2,77 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
+  <img src="benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,10 giây và 29 MiB, openpyxl 2,53 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/tasks-vi-dark.svg">
-  <img src="benchmarks/tasks-vi-light.svg" width="960" alt="Sửa 3 ô: toolkit 3,40 giây trong một lô, openpyxl kèm tính lại 3,57 giây, toolkit 9,93 giây khi chia ba lô. Thay chữ: Word 0,14 giây so với 0,08 giây của python-docx, PowerPoint 0,21 giây so với 0,12 giây của python-pptx.">
+  <img src="benchmarks/tasks-vi-light.svg" width="960" alt="Sửa 3 ô: toolkit 3,03 giây trong một lô, openpyxl kèm tính lại 3,37 giây, toolkit 8,74 giây khi chia ba lô. Thay chữ: Word 0,13 giây so với 0,08 giây của python-docx, PowerPoint 0,20 giây so với 0,11 giây của python-pptx.">
 </picture>
 
 | | Kết quả |
 |---|---|
-| 🟢 **Đọc sheet bị kéo giãn** | **Nhanh gấp 20 lần, RAM ít hơn 10 lần** so với vòng lặp ô thông thường của openpyxl |
+| 🟢 **Đọc sheet bị kéo giãn** | **Nhanh gấp 26 lần, RAM ít hơn 10 lần** so với vòng lặp ô thông thường của openpyxl |
 | 🟢 **Chèn một hàng** | **Tổng đúng.** openpyxl không cập nhật tham chiếu trong công thức nên tổng sai, kể cả khi đã tính lại |
-| 🟡 **Sửa ô rồi tính lại** | Ngang với openpyxl kèm tính lại. Phần lớn là thời gian của LibreOffice |
+| 🟢 **Sheet lớn có XML dạng tiền tố** | 1 triệu ô vẫn dưới 260 MiB, kể cả khi tính lại. Với 200.000 ô, đổi độ rộng cột **nhanh gấp 10 lần** bản 0.6.0 |
+| 🟡 **Sửa ô rồi tính lại** | Nhanh hơn openpyxl kèm tính lại khoảng 10%. Phần lớn là thời gian của LibreOffice |
 | 🟡 **Chia một lần sửa thành ba** | Lâu gấp khoảng ba lần, nên gộp thay đổi liên quan vào một lô |
-| 🔴 **Sửa vài chữ trong Word, PowerPoint** | Chậm hơn python-docx và python-pptx: 0,14 giây so với 0,08 giây với file Word nhỏ, 0,53 giây so với 0,12 giây với file dài (bản 0.3). Toolkit còn kiểm tra file nguồn, ghi ra file mới và kiểm lại kết quả |
+| 🔴 **Sửa vài chữ trong Word, PowerPoint** | Chậm hơn python-docx và python-pptx: 0,13 giây so với 0,08 giây với file Word nhỏ, 0,53 giây so với 0,12 giây với file dài (bản 0.3). Toolkit còn kiểm tra file nguồn, ghi ra file mới và kiểm lại kết quả |
 
 > [!NOTE]
 > Trang này có hai phần. Phần 1 dùng dữ liệu tự tạo và script có sẵn trong repo, ai cũng chạy lại được. Phần 2 gom các lần đo trước đây trong lúc làm bộ công cụ. Phần lớn dùng file riêng nên không chia sẻ được.
@@ -28,29 +29,33 @@
 > - **Đỉnh cgroup:** bộ nhớ tính cho cả cây tiến trình.
 > - **Đỉnh RSS:** bộ nhớ thường trú của tiến trình lớn nhất, gồm cả thư viện dùng chung.
 
-## 1. Bản 0.6.0, chạy lại được
+## 1. Mã sau bản 0.6.0, chạy lại được
 
-Đo ngày 25/12/2026, mỗi ca năm lượt, mỗi lượt là một tiến trình mới có trần 2 GiB và không dùng swap. Bộ nhớ là đỉnh cgroup. Lúc đo, máy vẫn chạy một số việc nhẹ khác.
+Các số dưới đây đo trên mã mới hơn bản 0.6.0 và chưa phát hành. Đo lại bản 0.6.0 trong cùng buổi, mọi ca lệch không quá 5% về thời gian, trừ ca tạo file (0,145 giây so với 0,129 giây).
+
+### So với openpyxl, python-docx và python-pptx
+
+Đo ngày 26/12/2026, mỗi ca năm lượt, mỗi lượt là một tiến trình mới có trần 2 GiB và không dùng swap. Bộ nhớ là đỉnh cgroup. Lúc đo, máy vẫn chạy một số việc nhẹ khác.
 
 | Việc | Cách làm | Giây | MiB | Kết quả |
 |---|---|---:|---:|---|
-| Đọc 300 giá trị, vùng khai `A1:Z50000` | Bộ công cụ | 0,140 | 28,6 | |
-| | openpyxl, `iter_rows()` | 2,773 | 286,9 | |
-| Tạo file 40.000 ô, chưa tính lại | Bộ công cụ | 0,175 | 46,0 | |
-| Sửa 3 ô trong file có 20.001 công thức | Bộ công cụ, một lô | 3,402 | 156,5 | Tổng đúng |
-| | Bộ công cụ, ba lô | 9,928 | 157,5 | Tổng đúng |
-| | openpyxl rồi tính lại | 3,572 | 188,4 | Tổng đúng |
-| | openpyxl, chỉ lưu | 0,538 | 47,3 | File không còn giá trị đã tính |
-| Chèn một hàng vào cùng file | Bộ công cụ | 3,074 | 159,5 | Tổng đúng |
-| | openpyxl, chưa tính lại | 0,606 | 48,9 | Tổng sai sau khi tính lại |
-| Thay chữ trong file Word nhỏ | Bộ công cụ | 0,137 | 32,0 | |
-| | python-docx | 0,082 | 22,8 | |
-| Thay chữ trong file PowerPoint nhỏ | Bộ công cụ | 0,214 | 41,4 | |
-| | python-pptx | 0,116 | 28,6 | |
+| Đọc 300 giá trị, vùng khai `A1:Z50000` | Bộ công cụ | 0,097 | 28,8 | |
+| | openpyxl, `iter_rows()` | 2,528 | 287,0 | |
+| Tạo file 40.000 ô, chưa tính lại | Bộ công cụ | 0,129 | 46,1 | |
+| Sửa 3 ô trong file có 20.001 công thức | Bộ công cụ, một lô | 3,027 | 161,0 | Tổng đúng |
+| | Bộ công cụ, ba lô | 8,737 | 161,8 | Tổng đúng |
+| | openpyxl rồi tính lại | 3,369 | 194,4 | Tổng đúng |
+| | openpyxl, chỉ lưu | 0,515 | 47,4 | File không còn giá trị đã tính |
+| Chèn một hàng vào cùng file | Bộ công cụ | 2,952 | 165,1 | Tổng đúng |
+| | openpyxl, chưa tính lại | 0,563 | 49,2 | Tổng sai sau khi tính lại |
+| Thay chữ trong file Word nhỏ | Bộ công cụ | 0,129 | 32,3 | |
+| | python-docx | 0,077 | 22,8 | |
+| Thay chữ trong file PowerPoint nhỏ | Bộ công cụ | 0,198 | 41,3 | |
+| | python-pptx | 0,111 | 28,7 | |
 
 Ca đọc bằng openpyxl là vòng lặp `for row in sheet.iter_rows()` quen thuộc ở chế độ thường. Chế độ `read_only=True` của openpyxl không bị tăng bộ nhớ như vậy.
 
-Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
+Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026-12-26-after-v0.6.0.json](benchmarks/2026-12-26-after-v0.6.0.json). Lần đo trước, ngày 25/12: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
 
 Để tự chạy, cần Linux có phiên systemd của người dùng. Mất khoảng hai phút:
 
@@ -58,9 +63,37 @@ Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026
 .venv/bin/python -P verification/bench_public.py --output my-results.json --runs 5
 ```
 
+### Sheet lớn có XML dạng tiền tố
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/prefixed-vi-dark.svg">
+  <img src="benchmarks/prefixed-vi-light.svg" width="960" alt="Đổi độ rộng cột trên sheet có XML dạng tiền tố: 100.000 ô mất 7,20 giây ở bản 0.6.0 và 1,38 giây ở mã mới, 200.000 ô mất 26,95 giây và 2,66 giây. Đỉnh RAM của mã mới: 39 MiB với 100.000 ô, 131 MiB với 1 triệu ô.">
+</picture>
+
+Một số phần mềm ghi worksheet dạng `<x:worksheet>` thay vì `<worksheet>`. Bộ công cụ phải bỏ tiền tố này trước khi sửa. Bản 0.6.0 làm việc đó bằng cây XML, nên sheet lớn gấp đôi thì lâu gấp bốn. Mã mới ghi lại XML theo luồng, nên thời gian tăng đều theo số ô.
+
+Mỗi ca ba lượt, trần 6 GiB, dữ liệu là số trên 20 cột. Đổi độ rộng cột không gọi LibreOffice; sửa một ô thì có.
+
+| Việc | Số ô | XML thường | XML có tiền tố | Có tiền tố, bản 0.6.0 |
+|---|---:|---:|---:|---:|
+| Đổi độ rộng một cột | 100.000 | 1,12 giây / 40 MiB | 1,38 giây / 39 MiB | 7,20 giây / 99 MiB |
+| | 200.000 | 2,27 giây / 46 MiB | 2,66 giây / 49 MiB | 26,95 giây / 170 MiB |
+| | 500.000 | 5,23 giây / 72 MiB | 6,50 giây / 75 MiB | chưa đo |
+| | 1.000.000 | 10,41 giây / 116 MiB | 12,82 giây / 131 MiB | chưa đo |
+| Sửa một ô rồi tính lại | 100.000 | 3,79 giây / 138 MiB | 4,12 giây / 142 MiB | 9,98 giây / 196 MiB |
+| | 200.000 | 6,46 giây / 164 MiB | 7,01 giây / 164 MiB | 31,73 giây / 276 MiB |
+| | 500.000 | 14,86 giây / 225 MiB | 15,90 giây / 225 MiB | chưa đo |
+| | 1.000.000 | 28,25 giây / 258 MiB | 30,67 giây / 258 MiB | chưa đo |
+
+Số liệu gốc: [mã mới](benchmarks/2026-12-26-prefixed-after-v0.6.0.json), [bản 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). Để tự chạy, mất khoảng mười phút:
+
+```sh
+.venv/bin/python -P verification/bench_prefixed.py --output my-prefixed.json
+```
+
 ## 2. Các lần đo trước
 
-Các số này thuộc những bản cũ và chưa đo lại trên 0.6.0. File đo là file riêng nên chỉ ghi quy mô.
+Trừ mục cuối, các số này thuộc những bản cũ và chưa đo lại. File đo là file riêng nên chỉ ghi quy mô.
 
 <details open>
 <summary><b>Sheet thật từng làm đứng máy (24/12/2026, bản 0.5)</b></summary>
@@ -145,21 +178,21 @@ Bộ công cụ phát triển từ một chương trình chuyên tạo đúng fi
 </details>
 
 <details>
-<summary><b>Độ an toàn trên file thật (24/12/2026)</b></summary>
+<summary><b>Độ an toàn trên file thật (26/12/2026)</b></summary>
 
-Chèn rồi xóa một hàng trên bản chép của 91 file Excel thật, để xem file có trở về như cũ không:
+Chèn rồi xóa một hàng trên bản chép của 250 file Excel thật, để xem file có trở về như cũ không. Trong đó 155 file sinh từ cùng một mẫu, nên bộ này kém đa dạng hơn con số 250.
 
-| Kết quả | Số file |
-|---|---:|
-| Giống hệt | 67 |
-| Cùng nội dung, chỉ khác cách ghi tương đương | 4 |
-| Từ chối có nêu lý do | 19 |
-| Đã hỏng từ trước khi thử | 1 |
+| Kết quả | Bản 0.6.0 | Mã mới |
+|---|---:|---:|
+| Giống hệt | 160 | 162 |
+| Cùng nội dung, chỉ khác cách ghi tương đương | 82 | 82 |
+| Từ chối có nêu lý do | 8 | 6 |
 
-Sau đó bản 0.6.0 hỗ trợ thêm comment dạng hội thoại và một số tính năng Excel đời mới. Chưa chạy lại cả bộ 91 file, nhưng có thử hai nhóm nhỏ hơn:
+- **Cách ghi tương đương:** ví dụ `TRUE` thành `TRUE()`, `1e-9` thành `0.000000001`, hoặc bỏ màu phụ mà Excel không dùng khi tô ô theo điều kiện.
+- **Hai file nay sửa được:** một file có công thức hỏng `#REF!` từ trước, một file có vùng định dạng kéo tới hàng cuối của sheet.
+- **Sáu file vẫn bị từ chối:** hai file có query, một file có link ngoài, một file từ Google Sheets có comment dạng hội thoại, hai file ghi hàm `MAXIFS` thiếu tiền tố `_xlfn.` nên LibreOffice không nhận ra.
 
-- **12 file từng bị từ chối:** 11 file đã sửa ô được, 9 file trở về như cũ sau khi chèn rồi xóa hàng.
-- **23 file khác:** 21 file đạt phép thử chèn và xóa hàng, 2 file bị từ chối.
+Lần thử ngày 24/12 trên bản trước 0.6.0 dùng 91 file: 67 giống hệt, 4 tương đương, 19 bị từ chối, 1 đã hỏng từ trước. Hai bộ file khác nhau nên không so trực tiếp được.
 
 Phần đọc được kiểm riêng ở bản 0.5: trên 60 file Excel với 413.684 ô, `read` khớp openpyxl về giá trị, công thức, chữ đậm, màu chữ RGB và việc ô có màu nền.
 
