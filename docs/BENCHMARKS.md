@@ -29,9 +29,9 @@
 > - **Cgroup peak:** memory charged to the whole process tree.
 > - **RSS peak:** resident memory of the largest single process, including shared libraries.
 
-## 1. Code after version 0.6.0, reproducible
+## 1. Version 0.6.1, reproducible
 
-These figures come from code newer than 0.6.0 that is not released yet. Version 0.6.0 was measured again in the same session, and every case was within 5% on time except creating a workbook (0.145 s against 0.129 s).
+Version 0.6.0 was measured again in the same session, and every case was within 5% on time except creating a workbook (0.145 s against 0.129 s).
 
 ### Against openpyxl, python-docx and python-pptx
 
@@ -55,7 +55,7 @@ Measured on 2026-12-26, five runs per case, each in a new process with a 2 GiB m
 
 The openpyxl read is the common `for row in sheet.iter_rows()` loop in normal mode. Its `read_only=True` mode avoids this memory growth.
 
-Raw data, with the minimum and maximum of each case: [2026-12-26-after-v0.6.0.json](benchmarks/2026-12-26-after-v0.6.0.json). The earlier run on 2026-12-25: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
+Raw data, with the minimum and maximum of each case: [2026-12-26-v0.6.1.json](benchmarks/2026-12-26-v0.6.1.json). The earlier run on 2026-12-25: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
 
 Run it yourself on Linux with a systemd user session. It takes about two minutes:
 
@@ -67,10 +67,10 @@ Run it yourself on Linux with a systemd user session. It takes about two minutes
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/prefixed-en-dark.svg">
-  <img src="benchmarks/prefixed-en-light.svg" width="960" alt="Changing a column width on a sheet with prefixed XML: 100,000 cells take 7.20 s in 0.6.0 and 1.38 s in the new code, 200,000 cells take 26.95 s and 2.66 s. Peak memory of the new code: 39 MiB at 100,000 cells, 131 MiB at 1 million cells.">
+  <img src="benchmarks/prefixed-en-light.svg" width="960" alt="Changing a column width on a sheet with prefixed XML: 100,000 cells take 7.20 s in 0.6.0 and 1.38 s in 0.6.1, 200,000 cells take 26.95 s and 2.66 s. Peak memory of 0.6.1: 39 MiB at 100,000 cells, 131 MiB at 1 million cells.">
 </picture>
 
-Some programs write worksheets as `<x:worksheet>` instead of `<worksheet>`. The toolkit has to remove that prefix before editing. Version 0.6.0 did this with an XML tree, so doubling the sheet took four times as long. The new code rewrites the XML as a stream, so time grows in line with the number of cells.
+Some programs write worksheets as `<x:worksheet>` instead of `<worksheet>`. The toolkit has to remove that prefix before editing. Version 0.6.0 did this with an XML tree, so doubling the sheet took four times as long. Version 0.6.1 rewrites the XML as a stream, so time grows in line with the number of cells.
 
 Three runs per case with a 6 GiB cap, on numbers in 20 columns. Changing a column width does not start LibreOffice. Editing a cell does.
 
@@ -85,7 +85,7 @@ Three runs per case with a 6 GiB cap, on numbers in 20 columns. Changing a colum
 | | 500,000 | 14.86 s / 225 MiB | 15.90 s / 225 MiB | not measured |
 | | 1,000,000 | 28.25 s / 258 MiB | 30.67 s / 258 MiB | not measured |
 
-Raw data: [new code](benchmarks/2026-12-26-prefixed-after-v0.6.0.json), [version 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). To run it yourself, allow about ten minutes:
+Raw data: [version 0.6.1](benchmarks/2026-12-26-prefixed-v0.6.1.json), [version 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). To run it yourself, allow about ten minutes:
 
 ```sh
 .venv/bin/python -P verification/bench_prefixed.py --output my-prefixed.json
@@ -182,7 +182,7 @@ Peak memory for the whole job was about 227 MiB (cgroup) in both cases, because 
 
 A row was inserted and then deleted on copies of 250 real Excel files, to see whether each file came back unchanged. Of these, 155 were generated from one template, so the set is less varied than the number suggests.
 
-| Outcome | Version 0.6.0 | New code |
+| Outcome | Version 0.6.0 | Version 0.6.1 |
 |---|---:|---:|
 | Identical | 160 | 162 |
 | Same content, equivalent notation | 82 | 82 |

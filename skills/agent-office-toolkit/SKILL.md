@@ -2,7 +2,7 @@
 name: agent-office-toolkit
 description: "Use when creating, editing, reading or comparing XLSX, DOCX and PPTX files, or rendering Office/PDF pages to PNG through the Agent Office Toolkit CLI. Includes exact cells, formulas, colors and layout, Word tracked changes and comments, slide shapes, independent readback and layout checks (đọc ô Excel, màu chữ, công thức, đọc Word, đọc PowerPoint, so sánh tài liệu). Not for legacy XLS/DOC/PPT or general PDF text conversion."
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Office toolkit guide

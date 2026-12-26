@@ -29,5 +29,5 @@
 <text x="694" y="208" font-size="15" font-weight="400" fill="#666666">openpyxl</text>
 <text x="694" y="230" font-size="19" font-weight="600" fill="#191919">6,851,572</text>
 <text x="656" y="266" font-size="14" font-weight="400" fill="#666666">openpyxl result is after recalculation</text>
-<text x="4" y="316" font-size="14" font-weight="400" fill="#666666">Version after 0.6.0 · median of 5 runs · Intel Core i5-12400 · invented data · openpyxl in normal mode</text>
+<text x="4" y="316" font-size="14" font-weight="400" fill="#666666">Version 0.6.1 · median of 5 runs · Intel Core i5-12400 · invented data · openpyxl in normal mode</text>
 </svg>

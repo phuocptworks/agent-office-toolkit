@@ -4,12 +4,12 @@
 <text x="28" y="64" font-size="15" font-weight="400" fill="#9c9c9c">Seconds. Shorter is better.</text>
 <rect x="488.5" y="0.5" width="471" height="331" rx="12" fill="#191919" stroke="#303030"/>
 <text x="516" y="40" font-size="17" font-weight="700" fill="#efefef">Memory by sheet size</text>
-<text x="516" y="64" font-size="15" font-weight="400" fill="#9c9c9c">Peak MiB, version after 0.6.0.</text>
+<text x="516" y="64" font-size="15" font-weight="400" fill="#9c9c9c">Peak MiB, version 0.6.1.</text>
 <text x="28" y="110" font-size="15" font-weight="400" fill="#9c9c9c">100,000 cells, version 0.6.0</text>
 <path d="M28 119h81.6q4 0 4 4v12q0 4 -4 4h-81.6z" fill="#e76624"/>
 <path d="M28 116v26" stroke="#474747"/>
 <text x="121.6" y="135" font-size="16" font-weight="600" fill="#efefef">7.20 s</text>
-<text x="28" y="164" font-size="15" font-weight="400" fill="#9c9c9c">100,000 cells, version after 0.6.0</text>
+<text x="28" y="164" font-size="15" font-weight="400" fill="#9c9c9c">100,000 cells, version 0.6.1</text>
 <path d="M28 173h12.4q4 0 4 4v12q0 4 -4 4h-12.4z" fill="#338ced"/>
 <path d="M28 170v26" stroke="#474747"/>
 <text x="52.4" y="189" font-size="16" font-weight="600" fill="#efefef">1.38 s</text>
@@ -17,7 +17,7 @@
 <path d="M28 227h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#e76624"/>
 <path d="M28 224v26" stroke="#474747"/>
 <text x="356.0" y="243" font-size="16" font-weight="600" fill="#efefef">26.95 s</text>
-<text x="28" y="272" font-size="15" font-weight="400" fill="#9c9c9c">200,000 cells, version after 0.6.0</text>
+<text x="28" y="272" font-size="15" font-weight="400" fill="#9c9c9c">200,000 cells, version 0.6.1</text>
 <path d="M28 281h27.6q4 0 4 4v12q0 4 -4 4h-27.6z" fill="#338ced"/>
 <path d="M28 278v26" stroke="#474747"/>
 <text x="67.6" y="297" font-size="16" font-weight="600" fill="#efefef">2.66 s</text>

@@ -1,4 +1,4 @@
-# Chỉnh sửa Office qua CLI 0.6.0
+# Chỉnh sửa Office qua CLI 0.6.1
 
 CLI giữ lệnh tạo file cũ và bổ sung kiểm tra, sửa bản sao, tính lại XLSX,
 xuất PDF, xác minh và benchmark. Các backend cùng nhận `Path` và trả dữ liệu

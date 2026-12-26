@@ -29,9 +29,9 @@
 > - **Đỉnh cgroup:** bộ nhớ tính cho cả cây tiến trình.
 > - **Đỉnh RSS:** bộ nhớ thường trú của tiến trình lớn nhất, gồm cả thư viện dùng chung.
 
-## 1. Mã sau bản 0.6.0, chạy lại được
+## 1. Bản 0.6.1, chạy lại được
 
-Các số dưới đây đo trên mã mới hơn bản 0.6.0 và chưa phát hành. Đo lại bản 0.6.0 trong cùng buổi, mọi ca lệch không quá 5% về thời gian, trừ ca tạo file (0,145 giây so với 0,129 giây).
+Bản 0.6.0 được đo lại trong cùng buổi, mọi ca lệch không quá 5% về thời gian, trừ ca tạo file (0,145 giây so với 0,129 giây).
 
 ### So với openpyxl, python-docx và python-pptx
 
@@ -55,7 +55,7 @@ Các số dưới đây đo trên mã mới hơn bản 0.6.0 và chưa phát hà
 
 Ca đọc bằng openpyxl là vòng lặp `for row in sheet.iter_rows()` quen thuộc ở chế độ thường. Chế độ `read_only=True` của openpyxl không bị tăng bộ nhớ như vậy.
 
-Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026-12-26-after-v0.6.0.json](benchmarks/2026-12-26-after-v0.6.0.json). Lần đo trước, ngày 25/12: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
+Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026-12-26-v0.6.1.json](benchmarks/2026-12-26-v0.6.1.json). Lần đo trước, ngày 25/12: [2026-12-25-v0.6.0.json](benchmarks/2026-12-25-v0.6.0.json).
 
 Để tự chạy, cần Linux có phiên systemd của người dùng. Mất khoảng hai phút:
 
@@ -67,10 +67,10 @@ Số liệu gốc, có mức thấp nhất và cao nhất của từng ca: [2026
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="benchmarks/prefixed-vi-dark.svg">
-  <img src="benchmarks/prefixed-vi-light.svg" width="960" alt="Đổi độ rộng cột trên sheet có XML dạng tiền tố: 100.000 ô mất 7,20 giây ở bản 0.6.0 và 1,38 giây ở mã mới, 200.000 ô mất 26,95 giây và 2,66 giây. Đỉnh RAM của mã mới: 39 MiB với 100.000 ô, 131 MiB với 1 triệu ô.">
+  <img src="benchmarks/prefixed-vi-light.svg" width="960" alt="Đổi độ rộng cột trên sheet có XML dạng tiền tố: 100.000 ô mất 7,20 giây ở bản 0.6.0 và 1,38 giây ở bản 0.6.1, 200.000 ô mất 26,95 giây và 2,66 giây. Đỉnh RAM của bản 0.6.1: 39 MiB với 100.000 ô, 131 MiB với 1 triệu ô.">
 </picture>
 
-Một số phần mềm ghi worksheet dạng `<x:worksheet>` thay vì `<worksheet>`. Bộ công cụ phải bỏ tiền tố này trước khi sửa. Bản 0.6.0 làm việc đó bằng cây XML, nên sheet lớn gấp đôi thì lâu gấp bốn. Mã mới ghi lại XML theo luồng, nên thời gian tăng đều theo số ô.
+Một số phần mềm ghi worksheet dạng `<x:worksheet>` thay vì `<worksheet>`. Bộ công cụ phải bỏ tiền tố này trước khi sửa. Bản 0.6.0 làm việc đó bằng cây XML, nên sheet lớn gấp đôi thì lâu gấp bốn. Bản 0.6.1 ghi lại XML theo luồng, nên thời gian tăng đều theo số ô.
 
 Mỗi ca ba lượt, trần 6 GiB, dữ liệu là số trên 20 cột. Đổi độ rộng cột không gọi LibreOffice; sửa một ô thì có.
 
@@ -85,7 +85,7 @@ Mỗi ca ba lượt, trần 6 GiB, dữ liệu là số trên 20 cột. Đổi �
 | | 500.000 | 14,86 giây / 225 MiB | 15,90 giây / 225 MiB | chưa đo |
 | | 1.000.000 | 28,25 giây / 258 MiB | 30,67 giây / 258 MiB | chưa đo |
 
-Số liệu gốc: [mã mới](benchmarks/2026-12-26-prefixed-after-v0.6.0.json), [bản 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). Để tự chạy, mất khoảng mười phút:
+Số liệu gốc: [bản 0.6.1](benchmarks/2026-12-26-prefixed-v0.6.1.json), [bản 0.6.0](benchmarks/2026-12-26-prefixed-v0.6.0.json). Để tự chạy, mất khoảng mười phút:
 
 ```sh
 .venv/bin/python -P verification/bench_prefixed.py --output my-prefixed.json
@@ -182,7 +182,7 @@ Bộ công cụ phát triển từ một chương trình chuyên tạo đúng fi
 
 Chèn rồi xóa một hàng trên bản chép của 250 file Excel thật, để xem file có trở về như cũ không. Trong đó 155 file sinh từ cùng một mẫu, nên bộ này kém đa dạng hơn con số 250.
 
-| Kết quả | Bản 0.6.0 | Mã mới |
+| Kết quả | Bản 0.6.0 | Bản 0.6.1 |
 |---|---:|---:|
 | Giống hệt | 160 | 162 |
 | Cùng nội dung, chỉ khác cách ghi tương đương | 82 | 82 |

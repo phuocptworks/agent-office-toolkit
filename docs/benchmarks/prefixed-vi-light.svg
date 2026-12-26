@@ -4,12 +4,12 @@
 <text x="28" y="64" font-size="15" font-weight="400" fill="#666666">Giây. Càng ngắn càng tốt.</text>
 <rect x="488.5" y="0.5" width="471" height="331" rx="12" fill="#ffffff" stroke="#e7e7e7"/>
 <text x="516" y="40" font-size="17" font-weight="700" fill="#191919">RAM theo cỡ sheet</text>
-<text x="516" y="64" font-size="15" font-weight="400" fill="#666666">Đỉnh MiB, bản sau 0.6.0.</text>
+<text x="516" y="64" font-size="15" font-weight="400" fill="#666666">Đỉnh MiB, bản 0.6.1.</text>
 <text x="28" y="110" font-size="15" font-weight="400" fill="#666666">100.000 ô, bản 0.6.0</text>
 <path d="M28 119h81.6q4 0 4 4v12q0 4 -4 4h-81.6z" fill="#f47230"/>
 <path d="M28 116v26" stroke="#c2c2c2"/>
 <text x="121.6" y="135" font-size="16" font-weight="600" fill="#191919">7,20 giây</text>
-<text x="28" y="164" font-size="15" font-weight="400" fill="#666666">100.000 ô, bản sau 0.6.0</text>
+<text x="28" y="164" font-size="15" font-weight="400" fill="#666666">100.000 ô, bản 0.6.1</text>
 <path d="M28 173h12.4q4 0 4 4v12q0 4 -4 4h-12.4z" fill="#257de0"/>
 <path d="M28 170v26" stroke="#c2c2c2"/>
 <text x="52.4" y="189" font-size="16" font-weight="600" fill="#191919">1,38 giây</text>
@@ -17,7 +17,7 @@
 <path d="M28 227h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#f47230"/>
 <path d="M28 224v26" stroke="#c2c2c2"/>
 <text x="356.0" y="243" font-size="16" font-weight="600" fill="#191919">26,95 giây</text>
-<text x="28" y="272" font-size="15" font-weight="400" fill="#666666">200.000 ô, bản sau 0.6.0</text>
+<text x="28" y="272" font-size="15" font-weight="400" fill="#666666">200.000 ô, bản 0.6.1</text>
 <path d="M28 281h27.6q4 0 4 4v12q0 4 -4 4h-27.6z" fill="#257de0"/>
 <path d="M28 278v26" stroke="#c2c2c2"/>
 <text x="67.6" y="297" font-size="16" font-weight="600" fill="#191919">2,66 giây</text>
