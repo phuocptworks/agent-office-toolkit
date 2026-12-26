@@ -117,6 +117,25 @@ class X14Tests(unittest.TestCase):
                 x.run_uno(self.root / 'unknown-x14.xlsx', self.root / 'refused.xlsx',
                           [dict(op='insert_rows', sheet=self.sheet, index=1)])
 
+    def test_edge_sqref_keeps_last_row_and_column(self):
+        for ref, axis, expected in [('D105:E1048576', 'rows', 'D106:E1048576'),
+                                    ('D105:XFD106', 'columns', 'E105:XFD106')]:
+            source = self.fixture('dataValidations')
+            p = x.Package(source)
+            part = p.sheet(self.sheet)
+            payload = ext.capture(p, part)
+            next(payload['ext'].iter(ext.MQ + 'sqref')).text = ref
+            ext.restore(p, part, payload)
+            edge = self.root / 'edge-x14.xlsx'
+            p.save(edge)
+            p.close()
+            output = self.roundtrip(edge, [dict(op='insert_' + axis, sheet=self.sheet, index=1)],
+                                    self.strip_extensions)
+            p = x.Package(output)
+            self.assertEqual(next(ext.capture(p, p.sheet(self.sheet))['ext'].iter(ext.MQ + 'sqref')).text,
+                             expected)
+            p.close()
+
     def test_real_samples_metadata_roundtrip_without_disclosing_content(self):
         sources = sorted(Path(os.environ.get('OFFICE_TEST_SAMPLES') or 'tests/samples').glob('x14[0-3].xlsx'))
         if len(sources) != 4:

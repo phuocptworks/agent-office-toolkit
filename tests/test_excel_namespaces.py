@@ -266,5 +266,115 @@ class WorksheetNamespaceTests(unittest.TestCase):
                     excel.run_uno(self.root / 'external.xlsx', self.root / 'refused.xlsx')
 
 
+PREFIX = f'xmlns:x="{excel.NS}"'
+ALIAS = f'<x:worksheet {PREFIX}><a:row xmlns:a="{excel.NS}" x:k="x:v"><a:c/></a:row>'
+
+
+def tree_move(raw):
+    # Thuật toán cũ (chuyển cây sang root mới), giữ làm chuẩn đối chiếu ý nghĩa.
+    root = excel.xml(raw)
+    result = excel.E.Element(root.tag, dict(root.attrib), nsmap={
+        None: excel.NS, **{k: v for k, v in root.nsmap.items() if k is not None}})
+    result.text = root.text
+    for el in root.iter():
+        if isinstance(el.tag, str) and excel.E.QName(el).namespace is None:
+            el.set('xmlns', '')
+    result.extend(root)
+    return excel.dump(result)
+
+
+def meaning(raw):
+    root = excel.xml(raw)
+    return root.nsmap.get('x'), [(e.tag, dict(e.attrib), e.text, e.tail) for e in root.iter()]
+
+
+class PrefixRewriteTests(unittest.TestCase):
+    CASES = {
+        'thường': f'<x:worksheet {PREFIX}><x:sheetData><x:row r="1"><x:c r="A1" t="str">'
+                  '<x:v>a&amp;&lt;&gt;&#13;\tz</x:v></x:c><x:c r="B1"></x:c></x:row>'
+                  '</x:sheetData></x:worksheet>',
+        'extLst x14/xm': f'<x:worksheet {PREFIX} xmlns:mc="{MC}" xmlns:f="{X14}" mc:Ignorable="f">'
+                         f'<x:extLst><x:ext uri="u"><f:a><xm:f xmlns:xm="{XM}">A1</xm:f></f:a>'
+                         '</x:ext></x:extLst></x:worksheet>',
+        'alias': ALIAS + '</x:worksheet>',
+        'prefix khai lại': f'<x:worksheet {PREFIX}><x:c><x:d xmlns:x="urn:o" x:k="1"/></x:c></x:worksheet>',
+        'không namespace': f'<x:worksheet {PREFIX}><u><w/><x:c><u k="1"/></x:c></u></x:worksheet>',
+        'default của extension': f'<x:worksheet {PREFIX}><f xmlns="urn:f"><g/><x:c><g/></x:c></f></x:worksheet>',
+        'default ở root': f'<x:worksheet {PREFIX} xmlns="urn:f"><g><x:c/></g></x:worksheet>',
+        'CDATA, comment, PI': f'<!--ngoài--><x:worksheet {PREFIX}><!--<x:c>--><?p <x:v>?>'
+                              '<x:v><![CDATA[<x:c>&]]></x:v></x:worksheet>',
+        'attribute namespace chính': f'<x:worksheet {PREFIX} x:a="1"><x:c x:b="x:c"/></x:worksheet>',
+        'ISO-8859-1': f'<?xml version="1.0" encoding="ISO-8859-1"?><x:worksheet {PREFIX}><x:v>é</x:v></x:worksheet>',
+        'windows-1258': f'<?xml version="1.0" encoding="windows-1258"?><x:worksheet {PREFIX}><x:v>đ</x:v></x:worksheet>',
+        'nháy đơn và khoảng trắng': f"<?xml version='1.0'?>\n<x:worksheet xmlns:x='{excel.NS}' >"
+                                    "<x:c  r = 'A\"1'\n s='a&#10;b\nc&#9;' ></x:c ></x:worksheet >",
+    }
+
+    def test_space_preserve_and_alternate_content_survive(self):
+        raw = (f'<x:worksheet {PREFIX} xmlns:mc="{MC}" xmlns:e="urn:e" mc:Ignorable="e">'
+               '<x:sheetData><x:row r="1"><x:c r="A1" t="inlineStr"><x:is>'
+               '<x:t xml:space="preserve">  a  </x:t></x:is></x:c></x:row></x:sheetData>'
+               '<mc:AlternateContent><mc:Choice Requires="e"><x:pageMargins left="1"/></mc:Choice>'
+               '<mc:Fallback><x:pageMargins left="2"/></mc:Fallback></mc:AlternateContent>'
+               '</x:worksheet>').encode()
+        result = excel.normalize_worksheet(raw)
+        self.assertEqual(meaning(result), meaning(raw))
+        self.assertIn(b'<t xml:space="preserve">  a  </t>', result)
+        self.assertIn(b'<mc:Choice Requires="e"><pageMargins left="1"/></mc:Choice>', result)
+        self.assertEqual(excel.xml(result).nsmap['e'], 'urn:e')
+
+    def test_rewrite_keeps_the_meaning_of_the_tree_move(self):
+        for name, text in self.CASES.items():
+            with self.subTest(name):
+                encoding = {'ISO-8859-1': 'latin-1', 'windows-1258': 'cp1258'}.get(name, 'utf-8')
+                raw = text.encode(encoding)
+                result = excel.normalize_worksheet(raw)
+                self.assertEqual(meaning(result), meaning(raw))
+                # Hai ca này cách chuyển cây làm đổi namespace, nên chỉ đối chiếu với nguồn.
+                if name not in ('default ở root', 'không namespace'):
+                    self.assertEqual(meaning(result), meaning(tree_move(raw)))
+                self.assertTrue(all(e.prefix is None for e in excel.xml(result).iter()
+                                    if isinstance(e.tag, str) and e.tag.startswith(excel.Q)))
+                self.assertEqual(excel.normalize_worksheet(result), result)
+
+    def test_simple_sheet_is_written_byte_for_byte_as_before(self):
+        for name in ('thường', 'extLst x14/xm', 'CDATA, comment, PI'):
+            raw = self.CASES[name].encode()
+            self.assertEqual(excel.normalize_worksheet(raw), tree_move(raw))
+
+    def test_utf16_is_left_unchanged(self):
+        raw = self.CASES['thường'].encode('utf-16')
+        self.assertIs(excel.normalize_worksheet(raw), raw)
+
+    def test_broken_or_dtd_input_is_still_refused(self):
+        with self.assertRaises(excel.E.XMLSyntaxError):
+            excel.normalize_worksheet(f'<x:worksheet {PREFIX}><x:c/><y:c/></x:worksheet>'.encode())
+        with self.assertRaisesRegex(ValueError, 'DTD'):
+            excel.normalize_worksheet(f'<!DOCTYPE w><x:worksheet {PREFIX}/>'.encode())
+
+    def test_scaling_builds_no_tree_and_calls_grow_linearly(self):
+        def measure(rows):
+            raw = (f'<x:worksheet {PREFIX}><x:sheetData>' + '<x:row><x:c><x:v>1</x:v></x:c></x:row>' * rows
+                   + '</x:sheetData></x:worksheet>').encode()
+            calls = [0]
+
+            def count(frame, event, arg):
+                calls[0] += event in ('call', 'c_call')
+
+            refuse = AssertionError('Không được dựng hay chuyển cây XML')
+            with patch.object(excel, 'xml', side_effect=refuse), \
+                 patch.object(excel.E, 'Element', side_effect=refuse):
+                previous = sys.getprofile()
+                sys.setprofile(count)
+                try:
+                    result = excel.normalize_worksheet(raw)
+                finally:
+                    sys.setprofile(previous)
+            self.assertLess(len(result), len(raw) + 200)
+            return calls[0]
+
+        self.assertLess(measure(4000), measure(1000) * 4.5)
+
+
 if __name__ == '__main__':
     unittest.main()

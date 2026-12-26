@@ -226,12 +226,20 @@ Chạy toàn bộ test Excel ngoài sandbox:
 ### RAM và biên sheet
 
 Guard namespace và công thức quét streaming, nên sheet 200.000 hàng × 10 ô chỉ
-tốn khoảng 165 MiB (dựng DOM tốn 1,3 GiB). Riêng việc đổi prefix của namespace
-chính vẫn cần DOM và chưa đo với sheet lớn. Kích thước hàng/cột dời ra ngoài
-biên sheet được cắt; tham chiếu dữ liệu vượt biên vẫn báo lỗi.
+tốn khoảng 165 MiB (dựng DOM tốn 1,3 GiB). Việc đổi prefix của namespace
+chính cũng ghi lại XML theo luồng, không dựng DOM, nên thời gian tăng tuyến tính
+(1.000.000 ô khoảng 7 giây, RAM đỉnh khoảng 80 MiB). Kích thước hàng/cột dời ra ngoài
+biên sheet được cắt. Vùng có điểm cuối đúng hàng 1048576 hoặc cột XFD giữ
+điểm cuối đó khi chèn; vùng phủ trọn trục giữ nguyên khi chèn/xóa. Ô đơn,
+đầu vùng hoặc điểm cuối vốn chưa chạm biên mà bị đẩy vượt giới hạn vẫn bị
+từ chối. Batch có chèn được kiểm tra vị trí hàng/cột trong vùng có nguy cơ
+tràn trước engine; không dựng DOM hay bảng ánh xạ từng ô. Chèn làm mất nội
+dung ở cuối sheet bị từ chối, kể cả trong batch có copy/rename sheet.
+Sheet không có `#REF!` bỏ qua bước duyệt ô để chụp cache tham chiếu lỗi;
+hậu kiểm cũng bỏ quét ô khi cả nguồn và đầu ra không có mã lỗi này.
 
 
-## Hội thoại và lỗi nguồn — T-001
+## Hội thoại và lỗi nguồn
 
 `editing/excel_threaded.py` giữ chuỗi `parentId`, persons, content type và
 relationship khi đổi cấu trúc. Note đi kèm giữ tác giả `tc={id}` khớp gốc hội
@@ -244,6 +252,11 @@ shape ngoài note chưa được hỗ trợ khi đổi cấu trúc. Chuỗi có 
 chu kỳ, person thiếu, nhiều gốc tại một ô, tác giả `tc=` sai hoặc ID trùng bị
 từ chối. Sửa cục bộ giữ nguyên dependency, không yêu cầu bộ khôi phục cấu trúc.
 Việc chủ động sửa legacy note khác vẫn sửa part note/VML theo operation đó.
+File xuất từ Google Sheets có comment hội thoại và relationship comment
+`workbookmetadata` riêng bị từ chối mọi thay đổi hàng, cột và sheet.
+Dữ liệu nhị phân của Google chứa text theo ID riêng, chưa có định dạng công
+khai để ánh xạ an toàn. Sửa ô vẫn được phép và giữ nguyên bundle nguồn.
+File chỉ có legacy note vẫn được đổi cấu trúc và kiểm tra giữ nội dung note.
 
 Lỗi nguồn được chụp bằng `error_metadata()` trong `editing/excel.py`, ánh xạ
 qua insert/delete/move/copy/rename/delete sheet và so lại ở kết quả engine,
@@ -251,8 +264,37 @@ ghép cache, rồi verify. Cached error giữ `t="e"`; chuỗi giống mã lỗi
 kiểu chuỗi. Hàm Excel có cache số đúng nhưng LibreOffice trả `#NAME?` vẫn bị
 chặn. Không có ngoại lệ mới cho query, external link hoặc macro.
 
+Trên bản tạm đưa vào UNO, toán hạng `#REF!` được thêm tên sheet hiện có để
+tránh engine đọc thành tên `#ref!`; chuỗi `"#REF!"`, tên sheet có quote và
+phần trong ngoặc vuông không đổi. Bộ quét này không phụ thuộc tokenizer công
+thức, nên đọc được cả `A1:#REF!`, `#REF!:#REF!`, tab, mã lỗi mới và `<f>` chứa
+CDATA. Áp dụng cho
+công thức ô (kể cả shared master/array) và defined names, kể cả công thức
+người dùng vừa đặt. Nhánh ghép cache giữ text công thức và tên của nguồn.
+Chỉ phần tử `f` thuộc namespace worksheet chính được chuẩn bị; công thức
+`xm:f` trong x14 giữ nguyên, kể cả khi khai báo `xmlns:xm` nằm ở phần tử cha
+lồng bên trong. X14 được khôi phục từ nguồn sau khi đổi cấu trúc.
+Nhánh đổi cấu trúc khôi phục tên chứa `#REF!` cùng scope và thuộc tính nguồn,
+cập nhật qualifier khi đổi tên sheet; tên trộn tham chiếu sống với `#REF!`
+bị từ chối, tên chứa `#REF!` mà không phân tích được cũng bị từ chối. Công
+thức/tên do engine xuất có `#ref!` ngoài chuỗi bị từ chối. Khi đổi cấu trúc,
+engine có thể ghi gọn vùng như `A1:#REF!` thành `#REF!`.
+
+LibreOffice còn tính khác Excel khi `#REF!` là đối số trực tiếp của `ROWS`,
+`COLUMNS`, `TRANSPOSE`, `ISNUMBER`, `COUNT`, `COUNTA`. Chỉ nhận kết quả khi
+giá trị và kiểu bằng cache nguồn của cùng ô sau ánh xạ; thiếu cache nguồn,
+công thức mới/đã đổi hoặc kết quả khác đều bị từ chối với địa chỉ ô. Kiểm
+tra này áp dụng cả tính lại và đổi cấu trúc, so kết quả toàn công thức nên
+`COUNTA(#REF!)-COUNTIF(#REF!,"x")` vẫn được nhận nếu cache lỗi khớp nguồn.
+Công thức chứa `#REF!` mà tokenizer không phân tích được cũng được đối chiếu
+cache theo cùng quy tắc, không bị từ chối chỉ vì cú pháp. Cache chuỗi rỗng
+(`t="str"` với `<v/>`) được tính là có cache.
+Dạng sheet đã xóa còn địa chỉ như `#REF!A1`, `#REF!A:B` hoặc `#REF!$1:$5` bị
+từ chối khi đổi cấu trúc;
+khi chỉ ghép cache, bản tạm được tính như `#REF!`, text nguồn giữ nguyên.
+
 Các test mới không cần UNO: `test_excel_threaded.py`,
-`test_excel_existing_errors.py`, `test_excel_x14.py`. Test mẫu thật chỉ đọc
+`test_excel_existing_errors.py`, `test_excel_ref.py`, `test_excel_x14.py`. Test mẫu thật chỉ đọc
 `threaded[0-7].xlsx` và `x14[0-3].xlsx` trong thư mục `OFFICE_TEST_SAMPLES`
 (repo không kèm các file này), không ghi vào nguồn và
 ẩn dữ liệu trong thông báo thất bại. Nếu thiếu mẫu, test mẫu thật báo skip;

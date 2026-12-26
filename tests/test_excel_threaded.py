@@ -222,6 +222,71 @@ class ThreadedTests(unittest.TestCase):
             x.structural_metadata(p, [dict(op='insert_rows', sheet=self.sheet, index=1)])
         p.close()
 
+    def google_source(self, source):
+        p = x.Package(source)
+        part = p.sheet(self.sheet)
+        comment = x.related_parts(p, part, 'comments')[0]
+        relpath, rels = x.sheet_relationships(p, comment)
+        x.E.SubElement(rels, '{' + x.PKG + '}Relationship', Id='google',
+            Type='http://customschemas.google.com/relationships/workbookmetadata',
+            Target='../metadata/comment.bin')
+        p.put(relpath, x.dump(rels))
+        p.put('xl/metadata/comment.bin', b'invented-comment-id: invented-text')
+        source = self.root / 'google.xlsx'
+        p.save(source)
+        p.close()
+        return source, relpath, x.dump(rels)
+
+    def test_google_comment_bundle_refuses_structure_and_preserves_local_edits(self):
+        source, relpath, rels_raw = self.google_source(self.threaded_source())
+        for op in [dict(op='insert_rows', sheet=self.sheet, index=1),
+                   dict(op='insert_columns', sheet=self.sheet, index=1),
+                   dict(op='rename_sheet', sheet=self.sheet, name='New')]:
+            with patch.object(x, '_runtime', side_effect=AssertionError('Không chạy engine')):
+                with self.assertRaisesRegex(ValueError, 'Google Sheets.*vẫn sửa được ô.*hàng, cột và sheet'):
+                    x.run_uno(source, self.root / 'no.xlsx', [op])
+        # Nhánh cục bộ có tính lại cũng phải giữ byte của dependency.
+        p = x.Package(source)
+        x.local_operation(p, dict(op='set_cells', sheet=self.sheet, cells={'Z1': 5}))
+        local = self.root / 'google-local.xlsx'
+        p.save(local)
+        p.close()
+        calculated = self.roundtrip(local, [])
+        output = self.root / 'google-cache.xlsx'
+        x.transplant_caches(local, calculated, output)
+        p = x.Package(output)
+        self.assertEqual(p.read('xl/metadata/comment.bin'), b'invented-comment-id: invented-text')
+        self.assertEqual(p.read(relpath), rels_raw)
+        p.close()
+
+    def test_google_legacy_notes_only_accept_structure_and_keep_text(self):
+        source, _, _ = self.google_source(self.source([
+            dict(op='comment', cell='B2', text='Ghi chú giả', author='Test')]))
+        for operation, sheet, address in [
+                (dict(op='insert_rows', index=1), self.sheet, 'B3'),
+                (dict(op='insert_columns', index=1), self.sheet, 'C2'),
+                (dict(op='rename_sheet', name='New'), 'New', 'B2')]:
+            with self.subTest(operation=operation):
+                def engine(p):
+                    for part in x.related_parts(p, p.sheet(self.sheet), 'comments'):
+                        comments = x.xml(p.read(part))
+                        for comment in comments.findall(f'{x.Q}commentList/{x.Q}comment'):
+                            comment.set('ref', address)
+                        p.put(part, x.dump(comments))
+                    if operation['op'] == 'rename_sheet':
+                        wb = x.xml(p.read('xl/workbook.xml'))
+                        wb.find(x.Q + 'sheets')[0].set('name', 'New')
+                        p.put('xl/workbook.xml', x.dump(wb))
+                output = self.roundtrip(source, [dict(sheet=self.sheet, **operation)], engine)
+                p = x.Package(output)
+                try:
+                    self.assertIsNone(t.capture(p, p.sheet(sheet)))
+                    notes = x.comment_metadata(p, p.sheet(sheet))
+                    self.assertEqual(set(notes), {address})
+                    self.assertEqual(notes[address], ('Ghichúgiả', 'Test'))
+                finally:
+                    p.close()
+
     def test_delete_threaded_sheet_removes_relations_and_content_types(self):
         source = self.threaded_source()
         p = x.Package(source)

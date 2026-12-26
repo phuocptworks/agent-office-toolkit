@@ -57,6 +57,14 @@ def capture(p, part, *, strict=True):
     """Chụp trọn bundle nhỏ, chỉ lấy fragment của worksheet."""
     if not thread_parts(p, part):
         return None
+    if strict:
+        # Google còn lưu text theo ID riêng trong binary, không có địa chỉ để ánh xạ.
+        for comment in x.related_parts(p, part, 'comments'):
+            _, rels = x.sheet_relationships(p, comment)
+            if any(r.get('Type') == 'http://customschemas.google.com/relationships/workbookmetadata'
+                   for r in rels):
+                raise ValueError('File xuất từ Google Sheets có comment hội thoại và dữ liệu comment riêng (relationship phụ); '
+                                 'vẫn sửa được ô, nhưng từ chối đổi hàng, cột và sheet')
     types = x.xml(p.read('[Content_Types].xml'))
     overrides = {n.get('PartName', '').lstrip('/'): n.get('ContentType') for n in types}
     defaults = {n.get('Extension'): n.get('ContentType') for n in types}

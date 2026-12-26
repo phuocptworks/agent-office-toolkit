@@ -585,6 +585,69 @@ class ExcelEditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             excel.verify(None, self.source, {"checks": [{"sheet": "Ngân sách", "cell": "B7", "value": 1}]})
 
+    def ref_source(self, formula, value, typ=None, name=False, cdata=False):
+        p = excel.Package(self.source)
+        try:
+            part = p.sheet('Ghi chú')
+            raw = excel.patch_cells(p.read(part), {'Z1': {'formula': formula}})
+            def cache(c):
+                if c.get('r') == 'Z1':
+                    if typ:
+                        c.set('t', typ)
+                    excel.E.SubElement(c, excel.Q + 'v').text = str(value)
+            raw = excel.patch_cells(raw, transform=cache)
+            if cdata:
+                plain = ('>' + formula + '</f>').encode()
+                self.assertIn(plain, raw)
+                raw = raw.replace(plain, ('><![CDATA[' + formula + ']]></f>').encode())
+            p.put(part, raw)
+            if name:
+                excel.local_operation(p, dict(op='defined_name', name='BrokenRef', formula='#REF!'))
+            source = self.root / 'ref-engine-source.xlsx'
+            p.save(source)
+            return source
+        finally:
+            p.close()
+
+    def test_uno_ref_error_type_is_four(self):
+        source = self.ref_source('ERROR.TYPE(#REF!)', 4)
+        output = self.root / 'ref-error-type.xlsx'
+        excel.recalculate(source, output)
+        excel.verify(source, output, {'checks': [dict(sheet='Ghi chú', cell='Z1', value=4,
+                                                    formula='ERROR.TYPE(#REF!)')]})
+
+    def test_uno_ref_cdata_and_range_recalculate(self):
+        for formula, cdata in [('ERROR.TYPE(#REF!)', True), ('ERROR.TYPE(A1:#REF!)', False)]:
+            with self.subTest(formula=formula, cdata=cdata):
+                source = self.ref_source(formula, 4, cdata=cdata)
+                output = self.root / 'ref-recalc.xlsx'
+                excel.recalculate(source, output)
+                excel.verify(source, output, {'checks': [dict(sheet='Ghi chú', cell='Z1', value=4,
+                                                            formula=formula)]})
+
+    def test_uno_ref_insert_keeps_valid_formula_and_global_name(self):
+        source = self.ref_source('IFERROR(SUM(#REF!),7)', 7, name=True)
+        output = self.root / 'ref-insert.xlsx'
+        spec = {'operations': [dict(op='insert_rows', sheet='Ghi chú', index=1)],
+                'checks': [dict(sheet='Ghi chú', cell='Z2', value=7)]}
+        excel.edit(source, output, spec)
+        excel.verify(source, output, spec)
+        p = excel.Package(output)
+        try:
+            formula = next(f for a, _, f, _, _ in excel.scan_cells(p, p.sheet('Ghi chú')) if a == 'Z2')
+            self.assertEqual(formula, 'IFERROR(SUM(#REF!),7)')
+            names = [n for n in excel.xml(p.read('xl/workbook.xml')).iter(excel.Q + 'definedName')
+                     if n.get('name') == 'BrokenRef']
+            self.assertEqual([(dict(n.attrib), n.text) for n in names], [({'name': 'BrokenRef'}, '#REF!')])
+        finally:
+            p.close()
+
+    def test_uno_rows_ref_cache_mismatch_refused(self):
+        source = self.ref_source('ROWS(#REF!)', '#REF!', 'e')
+        for operations in ([], [dict(op='insert_rows', sheet='Ghi chú', index=1)]):
+            with self.subTest(structural=bool(operations)), self.assertRaisesRegex(ValueError, 'Z[12].*cache'):
+                excel.run_uno(source, self.root / 'ref-rows-refused.xlsx', operations)
+
     def test_08_self_closing_row_and_namespace(self):
         raw = (
             b'<worksheet xmlns="'

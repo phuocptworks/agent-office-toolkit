@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+from xml.parsers import expat
 from lxml import etree as E
 
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -76,16 +77,127 @@ def normalize_worksheet(raw):
     if not any(isinstance(el.tag, str) and el.tag.startswith(Q) and el.prefix
                for el in iter_elements(raw)):
         return raw
-    root = xml(raw)
-    normalized = E.Element(root.tag, dict(root.attrib),
-                           nsmap={None: NS, **{k: v for k, v in root.nsmap.items() if k is not None}})
-    normalized.text, normalized.tail = root.text, root.tail
-    # lxml không tự thêm xmlns="" khi chuyển node không có namespace sang default mới.
-    for el in root.iter():
-        if isinstance(el.tag, str) and E.QName(el).namespace is None:
-            el.set("xmlns", "")
-    normalized.extend(root)
-    return dump(normalized)
+    declared = re.match(rb"(?:\xef\xbb\xbf)?<\?xml[^>]*?\bencoding\s*=\s*[\"']([^\"']+)", raw)
+    if declared and declared[1].lower() != b"utf-8":
+        # expat không đọc được mọi bảng mã; lxml đổi sang UTF-8 và giữ nguyên prefix.
+        raw = dump(xml(raw))
+    try:
+        return _unprefix_main(raw)
+    except expat.ExpatError as error:
+        xml(raw)
+        raise ValueError("Worksheet XML không đọc được: " + str(error)) from error
+
+
+def _xml_text(value):
+    if "&" in value or "<" in value or ">" in value or "\r" in value:
+        value = (value.replace("&", "&amp;").replace("<", "&lt;")
+                 .replace(">", "&gt;").replace("\r", "&#13;"))
+    return value
+
+
+def _xml_attr(value):
+    return _xml_text(value).replace('"', "&quot;").replace("\t", "&#9;").replace("\n", "&#10;")
+
+
+def _unprefix_main(raw):
+    """Ghi lại XML theo luồng sự kiện, không dựng DOM và không chuyển cây sang root khác.
+
+    Chuyển cây bằng lxml tốn thời gian bình phương theo số phần tử khi namespace
+    được khai báo ở tổ tiên nằm ngoài cây con.
+    """
+    out = io.BytesIO()
+    parts = ["<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"]
+    write = parts.append
+    declarations = []  # khai báo namespace của phần tử sắp mở
+    defaults = []  # namespace mặc định ở đầu ra, theo từng phần tử đang mở
+    names = []
+    is_open = False  # start tag cuối chưa đóng, để ghi được dạng <a/>
+    known = {}
+
+    def split(name):
+        fields = name.split("\x01")
+        if len(fields) == 1:
+            result = "", name, name
+        elif len(fields) == 2:
+            result = fields[0], fields[1], fields[1]
+        else:
+            result = fields[0], fields[2] + ":" + fields[1], fields[1]
+        known[name] = result
+        return result
+
+    def close_start():
+        nonlocal is_open
+        if is_open:
+            write(">")
+            is_open = False
+
+    def start(name, attributes):
+        nonlocal is_open
+        close_start()
+        uri, qname, local = known.get(name) or split(name)
+        if uri == NS:
+            qname = local
+        inherited = defaults[-1] if defaults else ""
+        own = dict(declarations)
+        declarations.clear()
+        if not defaults:
+            own[""] = NS
+        if ":" not in qname and own.get("", inherited) != uri:
+            own[""] = uri
+        defaults.append(own.get("", inherited))
+        names.append(qname)
+        write("<" + qname)
+        if "" in own:
+            write(' xmlns="' + _xml_attr(own.pop("")) + '"')
+        for prefix, value in own.items():
+            write(" xmlns:" + prefix + '="' + _xml_attr(value) + '"')
+        for index in range(0, len(attributes), 2):
+            key = attributes[index]
+            write(" " + (known.get(key) or split(key))[1]
+                  + '="' + _xml_attr(attributes[index + 1]) + '"')
+        is_open = True
+
+    def end(name):
+        nonlocal is_open
+        qname = names.pop()
+        defaults.pop()
+        if is_open:
+            write("/>")
+            is_open = False
+        else:
+            write("</" + qname + ">")
+        if len(parts) > 8192:
+            out.write("".join(parts).encode())
+            parts.clear()
+
+    def text(value):
+        close_start()
+        write(_xml_text(value))
+
+    def comment(value):
+        # Như trước đây, nội dung ngoài phần tử gốc không được giữ.
+        if names:
+            close_start()
+            write("<!--" + value + "-->")
+
+    def instruction(target, value):
+        if names:
+            close_start()
+            write("<?" + target + (" " + value if value else "") + "?>")
+
+    parser = expat.ParserCreate(namespace_separator="\x01")
+    parser.namespace_prefixes = True
+    parser.ordered_attributes = True
+    parser.buffer_text = True
+    parser.StartNamespaceDeclHandler = lambda prefix, uri: declarations.append((prefix or "", uri or ""))
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.CharacterDataHandler = text
+    parser.CommentHandler = comment
+    parser.ProcessingInstructionHandler = instruction
+    parser.Parse(raw, True)
+    out.write("".join(parts).encode())
+    return out.getvalue()
 
 
 def normalize_worksheets(p, structural=False):
@@ -2022,9 +2134,15 @@ def normalize_print_names(p):
     return changed
 
 
-def map_axis(lo, hi, op, *, expand=True, overwrite=False, clip=False):
+def map_axis(lo, hi, op, *, expand=True, overwrite=False, clip=False, span=None):
     """Ánh xạ một đoạn 1-based; dùng chung cho tham chiếu và thuộc tính hàng/cột."""
     kind = op["op"]
+    limit = 1048576 if kind.endswith("rows") else 16384
+    span = lo != hi if span is None else span
+    # Coverage kích thước (expand=False) cần giữ khoảng trống vừa chèn/xóa.
+    edge = expand and span and hi == limit
+    if edge and lo == 1 and kind.startswith(("insert_", "delete_")):
+        return [(lo, hi)]
     count = op.get("count", 1)
     start = op.get("index", op.get("start"))
     if kind.startswith("insert_"):
@@ -2056,10 +2174,11 @@ def map_axis(lo, hi, op, *, expand=True, overwrite=False, clip=False):
                     result.append((a, b - 1))
     else:
         return [(lo, hi)]
-    limit = 1048576 if kind.endswith("rows") else 16384
+    if edge and kind.startswith("insert_"):
+        result = [(a, min(b, limit)) for a, b in result]
     if clip:
         result = [(a, min(b, limit)) for a, b in result if a <= limit]
-    elif any(b > limit for a, b in result):
+    elif any(a > limit or b > limit for a, b in result):
         raise ValueError("Ánh xạ cấu trúc vượt giới hạn worksheet")
     merged = []
     for a, b in sorted(result):
@@ -2082,7 +2201,8 @@ def map_reference(ref, op, *, overwrite=False):
     cb, b, rb, t = match.group(5, 6, 7, 8) if match[6] else (ca, a, ra, r)
     x, y, z, w = col_num(a.upper()), int(r), col_num(b.upper()), int(t)
     rows = op["op"].endswith("rows")
-    pieces = map_axis(y if rows else x, w if rows else z, op, overwrite=overwrite)
+    pieces = map_axis(y if rows else x, w if rows else z, op, overwrite=overwrite,
+                      span=match[6] is not None)
     refs = []
     for lo, hi in pieces:
         first = ca + col_name(x if rows else lo) + ra + str(lo if rows else y)
@@ -2384,13 +2504,16 @@ def remove_added_builtin_names(p, original):
 
 
 def run_uno(source, output, operations=None):
+    from . import excel_ref as ref_errors
     # Kiểm tra lại ngay trước engine; không để macro/link đi qua cả đường recalc.
     guarded = Package(source)
     epoch1904 = date1904(guarded)
     original_builtin_names = builtin_names(guarded)
-    original_errors = error_metadata(guarded, operations or [])
     try:
+        original_errors = error_metadata(guarded, operations or [])
         normalize_worksheets(guarded, structural=bool(operations))
+        # Sau chuẩn hóa để prefix khai cục bộ không che nội dung ở biên sheet.
+        ref_state = ref_errors.capture(guarded, operations or [])
         # Tính lại chỉ lấy cache từ output, nên link và kích thước ở file gốc không mất.
         metadata = structural_metadata(guarded, operations) if operations else None
         for part in list(guarded.sheets().values()) + ["xl/workbook.xml"]:
@@ -2417,6 +2540,7 @@ def run_uno(source, output, operations=None):
         try:
             engine_source = Path(source)
             normalized = normalize_worksheets(prepared, structural=bool(operations))
+            normalized = ref_errors.prepare(prepared) or normalized
             if operations:
                 normalized = normalize_print_names(prepared) or normalized
             if normalized:
@@ -2458,11 +2582,16 @@ def run_uno(source, output, operations=None):
         try:
             if date1904(calculated) != epoch1904:
                 raise ValueError("UNO đổi hệ ngày 1900/1904; từ chối kết quả")
+            # Đổi cấu trúc chỉ kiểm một lần, sau khi khôi phục metadata.
+            if not operations:
+                ref_errors.validate(calculated, ref_state, structural=False)
             receipt["preexisting_error_cells"] = validate_errors(calculated, original_errors)
             if operations:
                 normalize_worksheets(calculated)
                 restore_structural_metadata(calculated, metadata)
                 remove_added_builtin_names(calculated, original_builtin_names)
+                ref_errors.restore_names(calculated, ref_state)
+                ref_errors.validate(calculated, ref_state, structural=True)
                 repaired = temp / "repaired.xlsx"
                 calculated.save(repaired)
         finally:
