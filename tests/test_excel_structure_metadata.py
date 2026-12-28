@@ -13,6 +13,67 @@ sys.path.insert(0, str(ROOT))
 from editing import excel
 
 
+class ValidationErrorFormulaTests(unittest.TestCase):
+    """Hồi quy E12/E13 bằng chuỗi tổng hợp, không cần native hoặc UNO."""
+
+    def test_qualified_ref_rename_sheet(self):
+        self.check_qualified_ref('rename_sheet')
+
+    def test_qualified_ref_delete_sheet(self):
+        self.check_qualified_ref('delete_sheet')
+
+    def check_qualified_ref(self, kind):
+        for owner, qualifier in (
+            ('Data', 'Data'), ('Data', "'Data'"),
+            ('Q1 Report', "'Q1 Report'"), ("Bob's Data", "'Bob''s Data'"),
+            ('A!B', "'A!B'"), ('Data!#REF!', "'Data!#REF!'"),
+        ):
+            op = dict(op=kind, sheet=owner.swapcase(), name="New! 'Data'")
+            expected = "'New! ''Data'''!#REF!" if kind == 'rename_sheet' else '#REF!'
+            for prefix in ('', '='):
+                for template in ('{}', 'IFERROR({},0)', '_xlfn.ANCHORARRAY({})'):
+                    formula = prefix + template.format(qualifier + '!#REF!')
+                    with self.subTest(kind=kind, formula=formula):
+                        self.assertEqual(excel.map_validation_formula(formula, 'Summary', op),
+                                         prefix + template.format(expected))
+
+    def test_sheet_operations_preserve_other_tokens(self):
+        for kind in ('rename_sheet', 'delete_sheet'):
+            op = dict(op=kind, sheet='Data', name='NewData')
+            mapped = "'NewData'!#REF!" if kind == 'rename_sheet' else '#REF!'
+            address = "'NewData'!$A$2" if kind == 'rename_sheet' else '#REF!'
+            cases = (
+                ('Data!$A$2', address),
+                ('#REF!', '#REF!'), ('A1', 'A1'), ('LocalName', 'LocalName'),
+                ("'Other!Data'!#REF!", "'Other!Data'!#REF!"),
+                ('Database!#REF!', 'Database!#REF!'),
+                ('"Data!#REF!"', '"Data!#REF!"'),
+                ('IFERROR(Data!#REF!,"Data!#REF!")',
+                 'IFERROR(' + mapped + ',"Data!#REF!")'),
+                ('IFERROR(Data!#REF!,IFERROR(Other!#REF!,Data!$A$2))',
+                 'IFERROR(' + mapped + ',IFERROR(Other!#REF!,' + address + '))'),
+            )
+            for formula, expected in cases:
+                with self.subTest(kind=kind, formula=formula):
+                    self.assertEqual(excel.map_validation_formula(formula, 'Data', op), expected)
+
+    def test_x14_existing_error_formula_tracks_sheet_operations(self):
+        from editing import excel_x14 as x14
+        for kind in ('rename_sheet', 'delete_sheet'):
+            root = excel.node('extLst')
+            wrapper = excel.E.SubElement(root, excel.Q + 'ext', uri='{test}')
+            validations = excel.E.SubElement(wrapper, x14.XQ + 'dataValidations')
+            rule = excel.E.SubElement(validations, x14.XQ + 'dataValidation')
+            formula = excel.E.SubElement(rule, x14.MQ + 'f')
+            formula.text = 'IFERROR(Data!#REF!,0)'
+            excel.E.SubElement(rule, x14.MQ + 'sqref').text = 'B2'
+            payload = dict(ext=root, base=[])
+            x14.map_payload(payload, 'Summary', dict(op=kind, sheet='Data', name='NewData'))
+            expected = "'NewData'!#REF!" if kind == 'rename_sheet' else '#REF!'
+            with self.subTest(kind=kind):
+                self.assertEqual(formula.text, 'IFERROR(' + expected + ',0)')
+
+
 class StructureMetadataTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

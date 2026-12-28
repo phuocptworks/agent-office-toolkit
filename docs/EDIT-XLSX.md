@@ -187,6 +187,17 @@ validation, dùng công thức validation tương đối hoặc move hàng/cột
 trong cùng batch bị từ chối. Hàng/cột trống ở cuối do xóa sinh ra được đưa về
 mặc định và bỏ khỏi XML; hàng có dữ liệu vẫn được giữ.
 
+Đổi tên sheet cập nhật cả tham chiếu lỗi đã có như `Data!#REF!` thành
+`'NewData'!#REF!`; xóa sheet đưa tham chiếu đó về `#REF!`. Bộ ánh xạ giữ
+tên sheet có khoảng trắng, dấu nháy đơn hoặc dấu `!`, giữ dấu `=` đầu công
+thức và không thay chuỗi literal hay tham chiếu tới sheet khác. Đây là ánh
+xạ metadata, không xác nhận kết quả tính lại của Excel/LibreOffice.
+Hồi quy chuỗi và payload x14 tổng hợp, không cần native/UNO:
+
+```sh
+.venv/bin/python -P -m unittest discover -s tests -p test_excel_structure_metadata.py -k ValidationErrorFormulaTests -v
+```
+
 Hyperlink (kể cả ô trống/vùng nhiều ô) và relationship được khôi phục theo vị trí
 đã ánh xạ, kể cả copy/rename/delete sheet. Chỉ `ref` dịch chuyển; `Target`,
 `TargetMode`, `location`, `display`, `tooltip` giữ nguyên. Ref nguyên cột hoặc

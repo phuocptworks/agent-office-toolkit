@@ -2224,6 +2224,10 @@ def map_validation_formula(formula, sheet, op):
             continue
         value = token.value
         qualifier, sep, ref = value.rpartition("!")
+        if op["op"] in ("rename_sheet", "delete_sheet") and value.endswith("!#REF!"):
+            # Dấu ! cuối thuộc mã lỗi, không phải dấu phân cách tên sheet.
+            qualifier, sep, ref = value[:-len("#REF!")].rpartition("!")
+            ref += "#REF!"
         address = _A1_REF.fullmatch(ref if sep else value)
         relative = address and not (address[1] and address[3] and (
             not address[6] or (address[5] and address[7])))
