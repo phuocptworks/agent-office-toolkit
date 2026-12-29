@@ -311,3 +311,40 @@ Các test mới không cần UNO: `test_excel_threaded.py`,
 ẩn dữ liệu trong thông báo thất bại. Nếu thiếu mẫu, test mẫu thật báo skip;
 fixture tổng hợp vẫn chạy. Các test engine giả không chứng minh fidelity của
 LibreOffice hoặc Microsoft Excel.
+
+### Căn hàng khi so sánh
+
+`compare` mặc định ghép hàng bằng nội dung rồi mới so các ô trong hàng. Chèn/xóa
+nguyên hàng trả một `row_added`/`row_removed`, với `sheet`, `row` và `new`/`old`
+là ánh xạ địa chỉ ô sang nội dung reader trả. Ô sửa trên hàng đã dịch giữ `cell`
+là địa chỉ mới và có thêm `old_cell`; ô không dịch giữ cấu trúc receipt cũ.
+`--by-position` tắt căn hàng và so theo địa chỉ như trước.
+
+Công thức chỉ đổi tham chiếu do chèn/xóa hàng (kể cả tham chiếu tuyệt đối, vùng
+và liên sheet) được chuẩn hóa bằng helper tham chiếu cấu trúc hiện có; sửa công
+thức thật vẫn báo khác. Cache đổi vẫn là `recalculated`. Comment, hyperlink và
+vùng gộp được ánh xạ theo cùng phép dịch hàng, nên chỉ dịch vị trí không tạo
+khác biệt. `--styles` vẫn nhận ra sửa định dạng trên hàng dịch.
+
+Thuật toán dùng các ô có nội dung duy nhất làm mốc và dãy mốc tăng, không dựng
+ma trận toàn sheet: O(C + R log R), bộ nhớ O(C + R), với C là kích thước nội dung
+ô và R là số hàng lưu trong sheet. Vùng ghép mơ hồ chỉ xét tối đa 64 hàng;
+thiếu mốc (dưới 20% số hàng của bên nhỏ hơn), hàng lặp/trống không phân biệt
+được, hoặc hơn 64 phép đổi cấu trúc thì cả sheet quay về so theo vị trí.
+Receipt thêm `alignment_fallbacks: [{"sheet": "…", "reason": "…"}]`, báo cáo cũng
+nêu sheet đó. Không có fallback thì trường này vắng mặt.
+
+Giới hạn: chèn/xóa cột và phát hiện di chuyển hàng tùy ý chưa được căn chỉnh.
+Hàng hoàn toàn trống không được reader trả riêng; phép chèn hàng trống được suy
+ra từ độ dịch của các hàng có nội dung, nhưng không tạo item hàng trống riêng.
+Cú pháp công thức ngoài helper tham chiếu cấu trúc không được chuẩn hóa; giữ
+so sánh nguyên văn để tránh bỏ sót sửa thật. Defined names vẫn so nguyên văn.
+Các sheet được đọc lần lượt; công thức có tham chiếu liên sheet được giữ tới
+khi biết phép dịch của các sheet liên quan.
+
+Báo cáo Markdown dùng vị trí và loại thay đổi theo ngôn ngữ đã chọn, ví dụ
+`D4 → D5 (sửa)` hoặc `Hàng 5 (thêm hàng)`. Giá trị ô là văn bản thuần,
+công thức là mã công thức, style là `key: value`; xuống dòng thật thành `<br>`.
+Sửa ô dài hiện tối đa 6 mảnh khác biệt với khoảng 40 ký tự ngữ cảnh mỗi phía,
+`…` đánh dấu phần bỏ và có số mảnh còn lại. Ví dụ: `… trạng thái Mở …` thành
+`… trạng thái Đóng …`; sửa ở sâu trong ô vẫn thấy được. JSON không rút gọn.

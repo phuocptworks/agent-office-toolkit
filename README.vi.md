@@ -92,6 +92,24 @@ python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-
 python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
 ```
 
+`compare` mặc định căn hàng Excel theo nội dung: hàng chèn/xóa là một item
+`row_added`/`row_removed`; ô sửa trên hàng dịch có thêm `old_cell`.
+`--by-position` quay về so theo địa chỉ. Sheet mơ hồ quay về so vị trí và được
+nêu trong `alignment_fallbacks`. Chưa căn cột chèn. Vị trí Word có đường dẫn
+đề mục `section`; chưa giải số đề mục tự động.
+
+Thêm `--report changes.md --lang vi` (mặc định `en`) để ghi Markdown gồm tổng
+số và bảng trước/sau theo sheet hoặc đề mục, bên cạnh JSON trên stdout.
+Vị trí và loại thay đổi theo ngôn ngữ đã chọn, ví dụ `Đoạn 82 (sửa)` hoặc
+`D4 → D5 (sửa)`. Giá trị ô/công thức hiển thị thuần, xuống dòng thành `<br>`.
+Sửa văn bản dài hiện tối đa sáu mảnh khác biệt với khoảng 40 ký tự ngữ cảnh
+mỗi phía và số mảnh còn lại; thêm/xóa văn bản dài có thể rút gọn.
+Bookmark/field chỉ dịch số đoạn do chèn phía trên không tạo khác biệt;
+marker trong body có `section`. File báo cáo đã có cần `--force`, có backup;
+báo rõ danh sách cắt bởi `--limit`. Xem
+[hướng dẫn compare](docs/EDIT.md#báo-cáo-compare-cho-người-đọc).
+
+
 ## Giới hạn
 
 - Chưa hỗ trợ `.xls`, `.doc`, `.ppt` đời cũ và VBA.

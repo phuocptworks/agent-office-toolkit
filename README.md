@@ -92,6 +92,26 @@ python3 -P office.py edit --input budget.xlsx --spec edits.json --output budget-
 python3 -P office.py compare --input budget-v2.xlsx --against budget.xlsx
 ```
 
+`compare` aligns Excel rows by content by default: an inserted/deleted row is
+one `row_added`/`row_removed` item. Edited cells on shifted rows include
+`old_cell`; `--by-position` restores address comparison. Ambiguous sheets fall
+back to position and list `alignment_fallbacks` in the receipt. Inserted columns
+are outside alignment scope. Word locations include the heading path as
+`section` (automatic heading numbers are not resolved).
+
+Add `--report changes.md --lang vi` (default language: `en`) for totals and
+before/after Markdown tables per sheet or section beside the JSON printed to
+stdout. Places and change types follow the chosen language, e.g.
+`Paragraph 82 (changed)` or `D4 → D5 (sửa)`. Cells show plain values, formulas
+show formula text, and real newlines become `<br>`. Long edits show up to six
+differing fragments with about 40 characters of context and an omitted count;
+added/removed long text may be shortened. Bookmark/field paragraph shifts
+caused by inserted paragraphs are ignored; body markers include `section`.
+Existing reports require `--force`, which creates a backup; `--limit` truncation
+is disclosed. See
+[comparison details](docs/EDIT.md#báo-cáo-compare-cho-người-đọc).
+
+
 ## Limits
 
 - Legacy `.xls`, `.doc` and `.ppt` files and VBA are not supported.

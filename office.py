@@ -286,6 +286,10 @@ def main():
             p.add_argument("--dpi", type=int, default=110, help="PNG resolution (default 110)")
         if command == "compare":
             p.add_argument("--against", required=True, help="Older file of the same format")
+            p.add_argument("--by-position", action="store_true", help="XLSX: compare cells at fixed addresses")
+            p.add_argument("--report", help="Write a readable Markdown report")
+            p.add_argument("--lang", choices=("vi", "en"), default="en")
+            p.add_argument("--force", action="store_true")
             p.add_argument("--styles", action="store_true", help="XLSX: also compare color, bold, fill and number format")
             p.add_argument("--limit", type=int, default=500, help="Maximum differences returned (default 500)")
         if command in {"edit", "benchmark"}:

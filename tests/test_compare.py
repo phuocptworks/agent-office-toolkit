@@ -367,3 +367,375 @@ class CompareTests(unittest.TestCase):
             body = f'<w:p xmlns:r="{r}"><w:hyperlink r:id="r1" w:anchor="{anchor}"><w:r><w:t>X</w:t></w:r></w:hyperlink></w:p>'
             self.write_xml_doc(path, body, **{'word/_rels/document.xml.rels': '<Relationships><Relationship Id="r1" Target="https://example.com"/></Relationships>'})
         self.assertEqual(compare(a, b)['counts'], {'changed': 1})
+
+    def tao_bang(self, path, rows, *, comment=None, link=None, merge=None, fill=False):
+        """Tệp tổng hợp có thể tái tạo, không dùng dữ liệu công ty."""
+        from openpyxl import Workbook
+        from openpyxl.comments import Comment
+        from openpyxl.styles import PatternFill
+        book = Workbook()
+        sheet = book.active
+        sheet.title = 'Yêu cầu'
+        for row in rows:
+            sheet.append(row)
+        if comment:
+            sheet[comment[0]].comment = Comment(comment[1], 'Người thử')
+        if link:
+            sheet[link[0]].hyperlink = link[1]
+        if merge:
+            sheet.merge_cells(merge)
+        if fill:
+            sheet[fill].fill = PatternFill('solid', fgColor='FF0000')
+        book.save(path)
+        book.close()
+
+    def test_chen_dau_giua_cuoi_va_xoa_hang(self):
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        rows = [[f'K{i}', f'Nội dung {i}', 'Mở'] for i in range(8)]
+        for index in (0, 3, 8):
+            with self.subTest(index=index):
+                updated = rows[:index] + [['KM', 'Thêm', 'Mở']] + rows[index:]
+                self.tao_bang(a, rows)
+                self.tao_bang(b, updated)
+                result = compare(a, b)
+                self.assertEqual(result['counts'], {'row_added': 1})
+                self.assertEqual(result['differences'][0]['row'], index + 1)
+                self.assertEqual(result['differences'][0]['new'][f'A{index+1}']['value'], 'KM')
+                self.assertEqual(compare(b, a)['counts'], {'row_removed': 1})
+        self.assertGreater(compare(a, b, {'by_position': True})['counts'].get('added', 0), 0)
+
+    def test_chen_ke_hang_sua_va_dia_chi_cu(self):
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        rows = [[f'K{i}', f'Nội dung {i}', 'Mở'] for i in range(8)]
+        new = [r[:] for r in rows]
+        new.insert(3, ['KM', 'Mới', 'Mở'])
+        new[4][2] = 'Đóng'
+        self.tao_bang(a, rows)
+        self.tao_bang(b, new)
+        result = compare(a, b)
+        self.assertEqual(result['counts'], {'row_added': 1, 'changed': 1})
+        change = next(d for d in result['differences'] if d['type'] == 'changed')
+        self.assertEqual((change['cell'], change['old_cell']), ('C5', 'C4'))
+        self.assertEqual(change['old'], {'value': 'Mở'})
+        self.assertEqual(change['new'], {'value': 'Đóng'})
+        self.tao_bang(b, rows[:3] + [rows[3][:2] + ['Đóng']] + rows[4:])
+        self.assertNotIn('old_cell', compare(a, b)['differences'][0])
+
+    def test_cong_thuc_dich_hang_va_sua_that(self):
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        rows = [[f'K{i}', i, f'=$B${i+1}+B{i+1}'] for i in range(1, 8)]
+        # Dùng tham chiếu cả trước và sau hàng chèn, kể cả tuyệt đối và vùng.
+        rows[0][2] = '=SUM(B1:B7)+$B$5+"B5"'
+        updated = [r[:] for r in rows]
+        updated.insert(3, ['KM', 10, None])
+        from editing.excel import map_validation_formula
+        op = {'op': 'insert_rows', 'sheet': 'Yêu cầu', 'index': 4, 'count': 1}
+        for i, row in enumerate(rows):
+            updated[i + (i >= 3)][2] = '=' + map_validation_formula(row[2].lstrip('='), 'Yêu cầu', op)
+        self.tao_bang(a, rows)
+        self.tao_bang(b, updated)
+        self.assertEqual(compare(a, b)['counts'], {'row_added': 1})
+        self.assertEqual(compare(b, a)['counts'], {'row_removed': 1})
+        updated[5][2] += '+1'
+        self.tao_bang(b, updated)
+        result = compare(a, b)
+        self.assertEqual(result['counts'], {'row_added': 1, 'changed': 1})
+        self.assertEqual(next(d for d in result['differences'] if d['type'] == 'changed')['old_cell'], 'C5')
+
+    def test_metadata_va_styles_tren_hang_dich(self):
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        rows = [[f'K{i}', f'Nội dung {i}', 'Mở'] for i in range(8)]
+        self.tao_bang(a, rows, comment=('B5', 'Ghi chú'), link=('B6', 'https://a.test'), merge='D5:E6', fill='C5')
+        updated = rows[:3] + [['KM', 'Thêm', 'Mở']] + rows[3:]
+        self.tao_bang(b, updated, comment=('B6', 'Ghi chú'), link=('B7', 'https://a.test'), merge='D6:E7', fill='C6')
+        self.assertEqual(compare(a, b, {'styles': True})['counts'], {'row_added': 1})
+        self.tao_bang(b, updated, comment=('B6', 'Sửa'), link=('B7', 'https://b.test'), merge='D6:F7', fill='C7')
+        counts = compare(a, b, {'styles': True})['counts']
+        self.assertEqual(counts['comment_changed'], 1)
+        self.assertEqual(counts['hyperlink_changed'], 1)
+        self.assertEqual(counts['merged_changed'], 1)
+        self.assertEqual(counts['changed'], 2)
+
+    def test_hang_lap_trong_va_sheet_khac_nhau_quay_ve_vi_tri(self):
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        for rows, updated in (([['Lặp', 'X']]*200, [['Lặp', 'X']]*201),
+                              ([[None], ['Lặp']]*100, [[None], ['Lặp']]*101),
+                              ([[f'Cũ{i}'] for i in range(200)], [[f'Mới{i}'] for i in range(200)])):
+            self.tao_bang(a, rows)
+            self.tao_bang(b, updated)
+            result = compare(a, b)
+            self.assertEqual(result['alignment_fallbacks'][0]['sheet'], 'Yêu cầu')
+            self.assertEqual(result['differences'], compare(a, b, {'by_position': True})['differences'])
+
+    def test_sheet_100000_hang_co_gioi_han_thoi_gian(self):
+        import time
+        from editing.compare import _row_pairs
+        # Đo chính thuật toán căn hàng để tránh nhiễu thời gian ghi ZIP/đọc XML.
+        before = {i: {'A': {'value': f'K{i}'}, 'B': {'value': 'Mở'}} for i in range(1, 100001)}
+        after = {i + (i >= 50000): row for i, row in before.items()}
+        after[50000] = {'A': {'value': 'Mới'}}
+        start = time.monotonic()
+        pairs = _row_pairs(before, after)
+        self.assertLess(time.monotonic() - start, 12, 'Căn 100.000 hàng phải có chi phí gần tuyến tính')
+        self.assertEqual(len(pairs), 100001)
+        self.assertIn((None, 50000), pairs)
+        before = {i: {'A': {'value': 'Lặp'}} for i in range(1, 100001)}
+        after = {**before, 100001: {'A': {'value': 'Lặp'}}}
+        start = time.monotonic()
+        self.assertIsNone(_row_pairs(before, after))
+        self.assertLess(time.monotonic() - start, 8)
+
+    def test_de_muc_word_noi_dung_bang_va_style_ke_thua(self):
+        from docx.enum.style import WD_STYLE_TYPE
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        a, b = self.root/'a.docx', self.root/'b.docx'
+        for path, word in ((a, 'Cũ'), (b, 'Mới')):
+            doc = Document()
+            doc.add_paragraph(word)
+            heading = doc.styles['Heading 1']
+            heading.name = 'Tiêu đề 1'
+            doc.add_paragraph('2. Yêu cầu', heading)
+            custom = doc.styles.add_style('Đề mục riêng', WD_STYLE_TYPE.PARAGRAPH)
+            custom.base_style = doc.styles['Heading 2']
+            doc.add_paragraph('2.1 Tham số', custom)
+            doc.add_paragraph(word)
+            doc.add_table(rows=1, cols=1).cell(0, 0).text = word
+            p = doc.add_paragraph('Phụ lục')
+            level = OxmlElement('w:outlineLvl'); level.set(qn('w:val'), '0')
+            p._p.get_or_add_pPr().append(level)
+            doc.add_paragraph(word)
+            doc.save(path)
+        result = compare(a, b)
+        self.assertEqual(result['counts'], {'changed': 4})
+        self.assertNotIn('section', result['differences'][0]['new_at'])
+        for item in result['differences'][1:3]:
+            self.assertEqual(item['old_at']['section'], '2. Yêu cầu > 2.1 Tham số')
+            self.assertEqual(item['new_at']['section'], '2. Yêu cầu > 2.1 Tham số')
+        self.assertEqual(result['differences'][3]['new_at']['section'], 'Phụ lục')
+
+    def test_bao_cao_markdown_hai_ngon_ngu_va_cat_danh_sach(self):
+        from editing.compare import markdown_report
+        receipt = {'counts': {'changed': 2}, 'truncated': True, 'differences': [
+            {'type': 'changed', 'sheet': 'S|1', 'cell': 'A2', 'old_cell': 'A1', 'old': 'Tiền tố ' * 60 + 'Cũ|xuống\ndòng', 'new': 'Tiền tố ' * 60 + 'Mới'}]}
+        vi, en = markdown_report(receipt, 'vi'), markdown_report(receipt)
+        self.assertIn('Tổng số khác biệt: 2', vi)
+        self.assertIn('Total differences: 2', en)
+        self.assertIn('Cũ&#124;xuống<br>dòng', vi)
+        self.assertIn('[đã rút gọn]', vi)
+        self.assertIn('…', vi)
+        self.assertIn('--limit', vi)
+        self.assertIn('A1 → A2', vi)
+        self.assertIn('## S&#124;1', vi)
+
+    def test_cli_report_force_va_by_position(self):
+        import subprocess
+        import json
+        a, b, report = self.root/'a.xlsx', self.root/'b.xlsx', self.root/'bao-cao.md'
+        rows = [[f'K{i}', 'Mở'] for i in range(8)]
+        self.tao_bang(a, rows)
+        self.tao_bang(b, [['KM', 'Mới']] + rows)
+        cmd = [sys.executable, '-P', str(ROOT/'office.py'), 'compare', '--input', str(b), '--against', str(a), '--report', str(report), '--lang', 'vi']
+        run = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result['counts'], {'row_added': 1})
+        self.assertIn('Báo cáo so sánh', report.read_text())
+        original = report.read_bytes()
+        run = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(report.read_bytes(), original)
+        run = subprocess.run(cmd + ['--force', '--by-position', '--limit', '1'], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertTrue(result['truncated'])
+        self.assertGreater(result['counts']['changed'], 1)
+        self.assertEqual(Path(result['report_backup']).read_bytes(), original)
+        self.assertIn('--limit', report.read_text())
+
+
+    def test_cong_thuc_lien_sheet_va_cu_phap_khong_ho_tro(self):
+        from openpyxl import Workbook
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        for path, shifted in ((a, False), (b, True)):
+            book = Workbook()
+            summary = book.active
+            summary.title = 'Tổng'
+            summary.append(['K', "='Dữ liệu'!$B$" + ('5' if shifted else '4')])
+            sheet = book.create_sheet('Dữ liệu')
+            for i in range(8):
+                if shifted and i == 2:
+                    sheet.append(['Mới', 50])
+                sheet.append([f'K{i}', i])
+            book.save(path)
+            book.close()
+        self.assertEqual(compare(a, b)['counts'], {'row_added': 1})
+        self.tao_bang(a, [['K', '=SUM(Table1[Giá trị])']])
+        self.tao_bang(b, [['K', '=SUM(Table1[Giá trị])']])
+        self.assertTrue(compare(a, b)['identical_content'])
+
+    def test_xlsx_100000_hang_doc_file_va_gioi_han(self):
+        import time
+        # Ghi XML thưa để kiểm cả reader và compare, không tính chi phí tạo fixture.
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        for path, shift in ((a, False), (b, True)):
+            cells = ''.join(f'<c r="A{i + int(shift and i >= 50000)}"><v>{i}</v></c>' for i in range(1, 100001))
+            if shift:
+                cells += '<c r="A50000"><v>999999</v></c>'
+            self.write_book(path, ['Lớn'], cells)
+        start = time.monotonic()
+        result = compare(a, b, {'limit': 1})
+        self.assertEqual(result['counts'], {'row_added': 1})
+        self.assertFalse(result['truncated'])
+        self.assertLess(time.monotonic() - start, 30, 'Đọc và so sheet 100.000 hàng phải có giới hạn thời gian')
+
+    def test_de_muc_outline_trong_style_va_ten_ban_dia(self):
+        a, b = self.root/'a.docx', self.root/'b.docx'
+        w = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+        styles = f'<w:styles xmlns:w="{w}"><w:style w:styleId="Local"><w:name w:val="Überschrift 1"/></w:style><w:style w:styleId="Custom"><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style></w:styles>'
+        for path, value in ((a, 'Trước'), (b, 'Sau')):
+            self.write_xml_doc(path, '<w:p><w:pPr><w:pStyle w:val="Local"/></w:pPr><w:r><w:t>Cha</w:t></w:r></w:p>'
+                               '<w:p><w:pPr><w:pStyle w:val="Custom"/></w:pPr><w:r><w:t>Con</w:t></w:r></w:p>'
+                               f'<w:p><w:r><w:t>{value}</w:t></w:r></w:p>', **{'word/styles.xml': styles})
+        self.assertEqual(compare(a, b)['differences'][0]['new_at']['section'], 'Cha > Con')
+
+
+    def test_marker_chi_dich_so_doan_va_di_chuyen_that(self):
+        a, b = self.root/'a.docx', self.root/'b.docx'
+        p = lambda text: f'<w:p><w:r><w:t>{text}</w:t></w:r></w:p>'
+        marked = lambda text: ('<w:p><w:bookmarkStart w:id="7" w:name="Moc"/>'
+                               f'<w:r><w:t>{text}</w:t></w:r><w:bookmarkEnd w:id="7"/></w:p>')
+        field = '<w:p><w:fldSimple w:instr=" REF Moc "><w:r><w:t>Kết quả</w:t></w:r></w:fldSimple></w:p>'
+        complex_field = ('<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+                         '<w:r><w:instrText> REF Moc </w:instrText></w:r>'
+                         '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+                         '<w:r><w:t>Kết quả dài</w:t></w:r></w:p>'
+                         '<w:p><w:r><w:t>Tiếp</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
+        # Đoạn lặp kiểm tra việc ghép theo chuỗi thay vì map theo tên/nội dung.
+        old = marked('Lặp') + marked('Lặp') + field + complex_field + p('Đích khác')
+        self.write_xml_doc(a, old)
+        self.write_xml_doc(b, p('Chèn phía trên') + old)
+        shifted = compare(a, b)
+        self.assertEqual(shifted['counts'], {'added': 1})
+        self.assertFalse(any('bookmark' in d.get('old', {}) or 'field' in d.get('old', {})
+                             for d in shifted['differences'] if isinstance(d.get('old'), dict)))
+        self.write_xml_doc(a, marked('Nguồn') + p('Đích khác'))
+        self.write_xml_doc(b, p('Nguồn') + marked('Đích khác'))
+        moved = compare(a, b)['differences']
+        self.assertEqual(len(moved), 2)
+        self.assertEqual(moved[0]['old_at']['paragraph'], 1)
+        self.assertEqual(moved[0]['new_at']['paragraph'], 2)
+
+    def test_muc_luc_chi_doi_so_trang(self):
+        from editing.compare import markdown_report
+        a, b = self.root/'a.docx', self.root/'b.docx'
+        line = lambda title, page: ('<w:p><w:r><w:t>' + title + '</w:t><w:tab/></w:r>'
+                                    '<w:fldSimple w:instr=" PAGEREF _Toc1 "><w:r><w:t>' + page + '</w:t></w:r></w:fldSimple></w:p>')
+        self.write_xml_doc(a, line('Mô tả', '11') + line('Sơ đồ', '12') + line('Bảng', '13'))
+        self.write_xml_doc(b, line('Mô tả', '15') + line('Sơ đồ mới', '16') + line('Bảng', '13'))
+        report = markdown_report(compare(a, b), 'vi')
+        self.assertIn('Mục lục: 1 dòng chỉ đổi số trang', report)
+        self.assertNotIn('Mô tả\t', report)
+        self.assertIn('Sơ đồ mới', report)
+        self.assertIn('field: PAGEREF', report)
+        self.assertNotIn('offset', report)
+
+    def test_field_doi_ket_qua_va_section_marker(self):
+        a, b = self.root/'a.docx', self.root/'b.docx'
+        for path, result in ((a, 'Cũ'), (b, 'Mới')):
+            self.write_xml_doc(path, '<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:r><w:t>Cha</w:t></w:r></w:p>'
+                '<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r><w:t>Con</w:t></w:r></w:p>'
+                '<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:p>'
+                f'<w:tbl><w:tr><w:tc><w:p><w:bookmarkStart w:id="1" w:name="{result}"/>'
+                '<w:fldSimple w:instr=" REF Moc "><w:r><w:t>' + result + '</w:t></w:r></w:fldSimple>'
+                '<w:bookmarkEnd w:id="1"/></w:p></w:tc></w:tr></w:tbl>')
+        result = compare(a, b)
+        markers = [d for d in result['differences'] if isinstance(d.get('old'), dict)]
+        self.assertEqual(len(markers), 3)
+        self.assertTrue(any('field' in d['old'] for d in markers))
+        for item in markers:
+            self.assertEqual(item['old_at']['section'], 'Cha > Con')
+            self.assertEqual(item['new_at']['section'], 'Cha > Con')
+            self.assertEqual(item['new_at']['paragraph'], 4)
+
+    def test_vi_tri_va_loai_thay_doi_theo_ngon_ngu(self):
+        from editing.compare import markdown_report
+        receipt = {'counts': {'changed': 4, 'added': 1, 'removed': 1, 'recalculated': 1, 'row_added': 1},
+                   'truncated': False, 'differences': [
+            {'type': 'changed', 'old_at': {'paragraph': 82, 'part': 'word/document.xml'},
+             'new_at': {'paragraph': 82, 'part': 'word/document.xml'}, 'old': 'A', 'new': 'B'},
+            {'type': 'changed', 'old_at': {'table': 2, 'row': 9}, 'new_at': {'table': 2, 'row': 10}, 'old': 'A', 'new': 'B'},
+            {'type': 'added', 'new_at': {'comment': 201}, 'new': 'Mới'},
+            {'type': 'removed', 'old_at': {'paragraph': 9}, 'old': 'Cũ'},
+            {'type': 'row_added', 'row': 5, 'new': 'Hàng'},
+            {'type': 'changed', 'cell': 'D5', 'old_cell': 'D4', 'old': 'A', 'new': 'B'}]}
+        vi, en = markdown_report(receipt, 'vi'), markdown_report(receipt, 'en')
+        for value in ('Đoạn 82 (sửa)', 'Bảng 2, hàng 9 → Bảng 2, hàng 10', 'Bình luận 201 (thêm)',
+                      'Đoạn 9 (xóa)', 'Hàng 5 (thêm hàng)', 'D4 → D5', '- tính lại: 1', '- sửa: 4'):
+            self.assertIn(value, vi)
+        for value in ('Paragraph 82', 'Table 2, row 9', 'Comment 201'):
+            self.assertIn(value, en)
+        self.assertNotIn('82 →', vi)
+        self.assertNotIn('{}', vi)
+
+    def test_gia_tri_thuan_cong_thuc_style_va_escape(self):
+        from editing.compare import markdown_report
+        receipt = {'counts': {'changed': 3}, 'truncated': False, 'differences': [
+            {'type': 'changed', 'cell': 'A1', 'old': {'value': 'A|<B>\nC\\D'}, 'new': {'value': 'E'}},
+            {'type': 'changed', 'cell': 'B1', 'old': {'formula': 'SUM(A1:A2)'}, 'new': {'formula': 'SUM(A1:A3)'}},
+            {'type': 'changed', 'cell': 'C1', 'old': {'style': {'bold': False}}, 'new': {'style': {'bold': True}}}]}
+        report = markdown_report(receipt, 'vi')
+        self.assertIn('A&#124;&lt;B&gt;<br>C&#92;D', report)
+        self.assertIn('| SUM(A1:A2) | SUM(A1:A3) |', report)
+        self.assertIn('style: bold: True', report)
+        self.assertNotIn('"value"', report)
+        self.assertNotIn('&#92;n', report)
+        self.assertEqual(receipt['differences'][0]['old']['value'], 'A|<B>\nC\\D')
+
+    def test_sua_mot_tu_o_ky_tu_5000_va_ngan_sach_30000(self):
+        import time
+        from editing.compare import markdown_report
+        a, b = self.root/'a.xlsx', self.root/'b.xlsx'
+        old = 'a ' * 2500 + 'CŨ ' + 'z ' * 12498
+        new = old.replace('CŨ', 'MỚI')
+        self.tao_bang(a, [[old]])
+        self.tao_bang(b, [[new]])
+        receipt = compare(a, b)
+        start = time.monotonic()
+        report = markdown_report(receipt, 'vi')
+        self.assertLess(time.monotonic() - start, 1)
+        self.assertIn('CŨ', report)
+        self.assertIn('MỚI', report)
+        self.assertIn('…', report)
+        self.assertLess(len(report), 1000)
+        self.assertEqual(receipt['differences'][0]['old']['value'], old)
+        old = ('a ' * 1800 + 'CŨ ') * 8
+        new = old.replace('CŨ', 'MỚI THÊM')
+        receipt['differences'][0].update(old={'value': old}, new={'value': new})
+        start = time.monotonic()
+        report = markdown_report(receipt, 'vi')
+        self.assertLess(time.monotonic() - start, 1)
+        self.assertIn('còn 2 đoạn khác biệt', report)
+        self.assertLess(len(report), 1600)
+
+    def test_nhieu_doan_sua_hien_sau_doan_va_dem_phan_con_lai(self):
+        from editing.compare import markdown_report
+        old = ('ngữ cảnh ' * 15).join(f'Cũ{i}' for i in range(8))
+        new = old
+        for i in range(8):
+            new = new.replace(f'Cũ{i}', f'Mới{i}')
+        receipt = {'counts': {'changed': 1}, 'truncated': False, 'differences': [
+            {'type': 'changed', 'cell': 'A1', 'old': {'value': old}, 'new': {'value': new}}]}
+        report = markdown_report(receipt, 'vi')
+        for i in range(6):
+            self.assertIn(f'Cũ{i}', report)
+            self.assertIn(f'Mới{i}', report)
+        self.assertIn('còn 2 đoạn khác biệt', report)
+        self.assertNotIn('Cũ7', report)
+        # Thêm từ giữa các đoạn lặp vẫn phải tìm đủ mảnh, không gộp cả ô.
+        receipt['differences'][0]['new']['value'] = new.replace('Mới', 'Đã sửa Mới')
+        report = markdown_report(receipt, 'vi')
+        self.assertIn('còn 2 đoạn khác biệt', report)
+        self.assertNotIn('Cũ7', report)
+        self.assertNotIn('Mới7', report)
+        self.assertLess(len(report), 1600)

@@ -189,6 +189,11 @@ Các mảng này bao gồm toàn bộ body và auxiliary Word parts, độc lậ
 như comments. Field chưa cập nhật vẫn xuất hiện dù chưa có chữ hoặc số trang.
 `compare` xét tên/vị trí bookmark và mã/trạng thái field, kể cả TOC, REF,
 PAGEREF trong header/footer, bảng và notes; bỏ qua việc chỉ cấp lại ID bookmark.
+Chèn đoạn phía trên làm đổi số đoạn tuyệt đối không tạo khác biệt bookmark/field:
+khóa so dùng nội dung đoạn chứa marker và offset bên trong, kể cả vị trí
+separate/end của field. Chuyển sang đoạn có nội dung khác, đổi offset, tên,
+instruction hoặc kết quả vẫn tạo khác biệt. Chuỗi marker được ghép theo thứ tự
+để giữ các mục lặp. Hai đoạn giống hệt nhau không phân biệt được chỉ bằng nội dung.
 
 Các thao tác thay/xóa chữ chỉ nhận run văn bản; note/comment reference và legacy
 object/picture bị từ chối để tránh mất đối tượng. `set_cell` kiểm tra mọi paragraph
@@ -205,3 +210,22 @@ Run có page/column break cũng bị từ chối khi thay/xóa text; chỉ ngắ
 textWrapping được xử lý như ký tự văn bản.
 Khi thêm part mới trùng tên orphan có sẵn, toolkit cấp tên riêng và cập nhật
 relationship; orphan và content type cũ được giữ nguyên.
+
+### Đề mục trong kết quả compare
+
+`old_at` và `new_at` của nội dung thân Word có thêm `section` khi đã gặp đề mục,
+ví dụ `"2. Yêu cầu > 2.1 Tham số"`; vẫn giữ `block`, `table`, `row` và các trường
+vị trí hiện có. Đoạn trước đề mục đầu tiên không có `section`. Bảng và nội dung
+control thuộc đề mục đang có hiệu lực. Đổi tên đề mục được phản ánh độc lập ở
+vị trí cũ và mới của những nội dung có thay đổi.
+
+Reader nhận Heading 1–9, ID HeadingN khi tên hiển thị đã bản địa hóa, các tên
+Heading/Titre/Überschrift/Tiêu đề/Encabezado/Заголовок kèm số, style kế thừa
+qua `basedOn`, và `outlineLvl` trực tiếp hoặc từ style. Tên bản địa hóa tùy ý
+cần ID HeadingN, quan hệ kế thừa hoặc outline level để xác định cấp.
+Reader chưa giải số đề mục tự động: đường dẫn chỉ chứa văn bản đã lưu, bao gồm
+số gõ trực tiếp nếu có. Bookmark/field trong body (kể cả bảng và text box)
+có cùng `section` như block; header/footer và ghi chú không gán đề mục thân tài liệu.
+Markdown hiện vị trí đọc được, ví dụ `Đoạn 82 (sửa)` trong nhóm
+`2. Yêu cầu > 2.1 Tham số`; receipt giữ `part`, `paragraph`, `offset` tuyệt đối.
+Dòng mục lục chỉ đổi số trang được gom thành một câu trong báo cáo Markdown; JSON vẫn liệt kê đủ.

@@ -425,6 +425,12 @@ def dispatch(args):
         raise ValueError("A PDF input can only be rendered to .png")
     elif action == "render" and args.pages:
         raise ValueError("--pages applies to .png output only")
+    report = None
+    report_hash = None
+    if action == "compare" and args.report:
+        report = check_output(source, args.report, args.force, ".md")
+        check_output(Path(args.against).resolve(strict=True), report, args.force, ".md")
+        report_hash = fingerprint(report) if report.exists() else None
     output = None
     destination_hash = None
     pre_hashes = None
@@ -472,7 +478,7 @@ def dispatch(args):
                 raise ValueError("compare needs two files of the same format")
             shutil.copyfile(against, temp / ("original" + against.suffix.lower()))
             task["original"] = str(temp / ("original" + against.suffix.lower()))
-            task["compare"] = {"styles": args.styles, "limit": args.limit}
+            task["compare"] = {"styles": args.styles, "limit": args.limit, "by_position": args.by_position}
         if action == "read":
             task["read"] = {
                 "layout": args.layout,
@@ -501,6 +507,17 @@ def dispatch(args):
         result = json.loads(raw)
         if fingerprint(source) != original_hash:
             raise ValueError("Input changed during operation; output not published")
+        if report:
+            from .compare import markdown_report
+            staged_report = temp / "report.md"
+            staged_report.write_text(markdown_report(result, args.lang), encoding="utf-8")
+            check_output(source, report, args.force, ".md")
+            if (fingerprint(report) if report.exists() else None) != report_hash:
+                raise ValueError("Destination changed during operation; report not published")
+            backup = publish(staged_report, report, args.force)
+            result["report"] = str(report)
+            if backup:
+                result["report_backup"] = str(backup)
         if png:
             result["pages"] = _publish_pages(
                 source, output, args.force, Path(task["png"]["folder"]), result["pages"], pre_hashes

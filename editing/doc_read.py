@@ -1,5 +1,6 @@
 """Đọc DOCX và PPTX: văn bản, bảng, tracked changes, comment, ghi chú, theo chỉ số của lệnh edit."""
 
+import re
 import posixpath
 import zipfile
 
@@ -51,8 +52,10 @@ class Word:
         self.rels = {}
         self.use_part("word/document.xml")
         self.styles = {}
+        self.style_nodes = {}
         styles = self.part("word/styles.xml")
         for x in styles.iter(W + "style") if styles is not None else ():
+            self.style_nodes[x.get(W + "styleId")] = x
             name = x.find(W + "name")
             self.styles[x.get(W + "styleId")] = name.get(W + "val") if name is not None else x.get(W + "styleId")
 
@@ -90,10 +93,48 @@ class Word:
             elif x.tag in (W + "smartTag", W + "sdt", W + "sdtContent", W + "fldSimple"):
                 yield from self.runs(x, deleted, link, change)
 
+    def heading_level(self, properties):
+        """Ưu tiên outlineLevel, rồi lần chuỗi basedOn; không đoán theo ngôn ngữ."""
+        seen = set()
+        while properties is not None:
+            outline = properties.find(W + "outlineLvl")
+            if outline is not None:
+                value = int(outline.get(W + "val", 9))
+                return value + 1 if 0 <= value < 9 else None
+            style = properties.find(W + "pStyle")
+            if style is None:
+                style = properties.find(W + "basedOn")
+            key = style.get(W + "val") if style is not None else None
+            if not key or key in seen:
+                return None
+            seen.add(key)
+            node = self.style_nodes.get(key)
+            # ID HeadingN vẫn ổn định khi tên hiển thị được bản địa hóa.
+            match = re.fullmatch(r"Heading([1-9])", key, re.I)
+            if match:
+                return int(match[1])
+            display = self.styles.get(key, "")
+            match = re.fullmatch(r"(?:heading|titre|überschrift|tiêu đề|encabezado|заголовок)\s*([1-9])", display, re.I)
+            if match:
+                return int(match[1])
+            if node is None:
+                return None
+            parent = node.find(W + "basedOn")
+            properties = node.find(W + "pPr")
+            if properties is None:
+                properties = E.Element(W + "pPr")
+            if parent is not None:
+                properties = E.fromstring(E.tostring(properties))
+                properties.append(E.fromstring(E.tostring(parent)))
+        return None
+
     def paragraph(self, p, styled=False):
         """Văn bản hiện hành của đoạn, kèm phần chèn/xóa đang chờ duyệt."""
         entry, text, changes, rich = {}, [], [], []
         properties = p.find(W + "pPr")
+        level = self.heading_level(properties)
+        if level is not None:
+            entry["heading_level"] = level
         if properties is not None:
             style = properties.find(W + "pStyle")
             if style is not None:

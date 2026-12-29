@@ -202,3 +202,44 @@ một ô hoặc có lỗi tính toán, kiểm tra sẽ chặn xuất.
 id, embed và link ngay khi phân tích từng part XML. `editing/word.py` và
 `editing/slides.py` chỉ tính vị trí run khi đoạn chứa chuỗi cần thay. Giữ kiểm tra
 field của slide trước bước bỏ qua này. Không cần thêm dependency hoặc đổi cấu hình.
+
+### Báo cáo compare cho người đọc
+
+```bash
+python3 -P office.py compare --input new.xlsx --against old.xlsx \
+  --report changes.md --lang vi --limit 100
+```
+
+Receipt JSON vẫn in ra stdout; `--report OUT.md` ghi thêm Markdown với tổng số
+khác biệt và một bảng cho mỗi sheet Excel hoặc đề mục Word (nội dung ngoài đề
+mục có nhóm riêng). Mỗi dòng có vị trí, trước, sau. `--lang en|vi` mặc định `en`.
+Vị trí và loại thay đổi theo ngôn ngữ đã chọn: `Đoạn 82 (sửa)`,
+`Bảng 2, hàng 9`, `Bình luận 201`, `Hàng 5`, `D4 → D5`. Chỉ ghi mũi tên
+khi hai vị trí khác nhau; thêm/xóa chỉ ghi phía có dữ liệu. Tổng theo loại dùng
+cùng các từ thêm, xóa, sửa, tính lại. Ô hiển thị giá trị thuần, công thức hiển thị
+mã công thức; style hiển thị ngắn dạng `key: value`. Ký tự Markdown/HTML được
+escape, xuống dòng thật thành `<br>`, dấu gạch chéo ngược được giữ riêng.
+
+Khi sửa văn bản dài hơn 200 ký tự, báo cáo hiện các mảnh khác biệt cùng khoảng
+40 ký tự ngữ cảnh mỗi phía, dùng `… [đã rút gọn]` khi bỏ phần chung. Hiện tối
+đa 6 mảnh và ghi số mảnh còn lại; văn bản thêm/xóa dài có thể cắt ở 360 ký tự.
+Một mảnh sửa liên tục dài có thể vẫn dài. JSON giữ nguyên nội dung và vị trí
+tuyệt đối. Ví dụ dữ liệu tổng hợp:
+
+```markdown
+| Vị trí | Trước | Sau |
+| --- | --- | --- |
+| D4 → D5 (sửa) | … trạng thái: Mở … [đã rút gọn] | … trạng thái: Đóng … [đã rút gọn] |
+| A8 (thêm) |  | Dòng một<br>Dòng hai |
+```
+
+Báo cáo nêu rõ khi danh sách bị cắt bởi
+`--limit` hoặc giới hạn reader, cũng như khi sheet quay về so theo vị trí.
+Tổng các loại khác biệt được đếm qua toàn bộ kết quả, không chỉ danh sách giữ
+lại bởi `--limit`; giới hạn reader có thể làm tổng chưa đầy đủ.
+
+Output phải có đuôi `.md`, thư mục cha đã tồn tại và không trùng input. File đã
+có bị từ chối; `--force` cho phép thay thế và tạo backup như các output khác.
+Receipt thêm `report`, và `report_backup` nếu có backup. XLSX mặc định căn hàng;
+`--by-position` giữ cách so địa chỉ cũ. Xem EDIT-XLSX.md và EDIT-DOCX.md về
+cấu trúc hàng và đường dẫn đề mục.
