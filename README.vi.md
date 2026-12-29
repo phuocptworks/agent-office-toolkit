@@ -11,7 +11,7 @@ Bộ công cụ dòng lệnh giúp AI agent (Claude Code, Codex...) tạo, đọ
 <a href="docs/BENCHMARKS.vi.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/summary-vi-dark.svg">
-  <img src="docs/benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,10 giây và 29 MiB, openpyxl 2,53 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
+  <img src="docs/benchmarks/summary-vi-light.svg" width="960" alt="Đọc 300 giá trị trên sheet bị kéo giãn: toolkit 0,10 giây và 29 MiB, openpyxl 2,46 giây và 287 MiB. Tổng sau khi chèn hàng: toolkit đúng, openpyxl sai.">
 </picture>
 </a>
 

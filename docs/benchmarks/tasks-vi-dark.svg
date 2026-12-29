@@ -6,31 +6,31 @@
 <text x="516" y="40" font-size="19" font-weight="700" fill="#efefef">Thay chữ trong file nhỏ</text>
 <text x="516" y="64" font-size="15" font-weight="400" fill="#9c9c9c">Giây. Toolkit còn kiểm lại file sau khi sửa.</text>
 <text x="28" y="110" font-size="15" font-weight="400" fill="#9c9c9c">Toolkit, 1 lô</text>
-<path d="M28 119h106.9q4 0 4 4v12q0 4 -4 4h-106.9z" fill="#338ced"/>
+<path d="M28 119h105.6q4 0 4 4v12q0 4 -4 4h-105.6z" fill="#338ced"/>
 <path d="M28 116v26" stroke="#474747"/>
-<text x="146.9" y="135" font-size="16" font-weight="600" fill="#efefef">3,03 giây</text>
+<text x="145.6" y="135" font-size="16" font-weight="600" fill="#efefef">3,01 giây</text>
 <text x="28" y="182" font-size="15" font-weight="400" fill="#9c9c9c">openpyxl + tính lại</text>
-<path d="M28 191h119.4q4 0 4 4v12q0 4 -4 4h-119.4z" fill="#e76624"/>
+<path d="M28 191h121.1q4 0 4 4v12q0 4 -4 4h-121.1z" fill="#e76624"/>
 <path d="M28 188v26" stroke="#474747"/>
-<text x="159.4" y="207" font-size="16" font-weight="600" fill="#efefef">3,37 giây</text>
+<text x="161.1" y="207" font-size="16" font-weight="600" fill="#efefef">3,43 giây</text>
 <text x="28" y="254" font-size="15" font-weight="400" fill="#9c9c9c">Toolkit, 3 lô</text>
 <path d="M28 263h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#338ced"/>
 <path d="M28 260v26" stroke="#474747"/>
-<text x="356.0" y="279" font-size="16" font-weight="600" fill="#efefef">8,74 giây</text>
+<text x="356.0" y="279" font-size="16" font-weight="600" fill="#efefef">8,78 giây</text>
 <text x="516" y="110" font-size="15" font-weight="400" fill="#9c9c9c">Word, Toolkit</text>
-<path d="M516 119h204.5q4 0 4 4v12q0 4 -4 4h-204.5z" fill="#338ced"/>
+<path d="M516 119h206.7q4 0 4 4v12q0 4 -4 4h-206.7z" fill="#338ced"/>
 <path d="M516 116v26" stroke="#474747"/>
-<text x="732.5" y="135" font-size="16" font-weight="600" fill="#efefef">0,13 giây</text>
+<text x="734.7" y="135" font-size="16" font-weight="600" fill="#efefef">0,13 giây</text>
 <text x="516" y="162" font-size="15" font-weight="400" fill="#9c9c9c">Word, python-docx</text>
-<path d="M516 171h120.4q4 0 4 4v12q0 4 -4 4h-120.4z" fill="#e76624"/>
+<path d="M516 171h118.2q4 0 4 4v12q0 4 -4 4h-118.2z" fill="#e76624"/>
 <path d="M516 168v26" stroke="#474747"/>
-<text x="648.4" y="187" font-size="16" font-weight="600" fill="#efefef">0,08 giây</text>
+<text x="646.2" y="187" font-size="16" font-weight="600" fill="#efefef">0,08 giây</text>
 <text x="516" y="220" font-size="15" font-weight="400" fill="#9c9c9c">PowerPoint, Toolkit</text>
 <path d="M516 229h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#338ced"/>
 <path d="M516 226v26" stroke="#474747"/>
 <text x="844.0" y="245" font-size="16" font-weight="600" fill="#efefef">0,20 giây</text>
 <text x="516" y="272" font-size="15" font-weight="400" fill="#9c9c9c">PowerPoint, python-pptx</text>
-<path d="M516 281h175.4q4 0 4 4v12q0 4 -4 4h-175.4z" fill="#e76624"/>
+<path d="M516 281h176.1q4 0 4 4v12q0 4 -4 4h-176.1z" fill="#e76624"/>
 <path d="M516 278v26" stroke="#474747"/>
-<text x="703.4" y="297" font-size="16" font-weight="600" fill="#efefef">0,11 giây</text>
+<text x="704.1" y="297" font-size="16" font-weight="600" fill="#efefef">0,11 giây</text>
 </svg>

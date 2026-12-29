@@ -6,31 +6,31 @@
 <text x="516" y="40" font-size="19" font-weight="700" fill="#191919">Replace text in a small file</text>
 <text x="516" y="64" font-size="15" font-weight="400" fill="#666666">Seconds. The toolkit also verifies the file.</text>
 <text x="28" y="110" font-size="15" font-weight="400" fill="#666666">Toolkit, 1 batch</text>
-<path d="M28 119h106.9q4 0 4 4v12q0 4 -4 4h-106.9z" fill="#257de0"/>
+<path d="M28 119h105.6q4 0 4 4v12q0 4 -4 4h-105.6z" fill="#257de0"/>
 <path d="M28 116v26" stroke="#c2c2c2"/>
-<text x="146.9" y="135" font-size="16" font-weight="600" fill="#191919">3.03 s</text>
+<text x="145.6" y="135" font-size="16" font-weight="600" fill="#191919">3.01 s</text>
 <text x="28" y="182" font-size="15" font-weight="400" fill="#666666">openpyxl + recalculation</text>
-<path d="M28 191h119.4q4 0 4 4v12q0 4 -4 4h-119.4z" fill="#f47230"/>
+<path d="M28 191h121.1q4 0 4 4v12q0 4 -4 4h-121.1z" fill="#f47230"/>
 <path d="M28 188v26" stroke="#c2c2c2"/>
-<text x="159.4" y="207" font-size="16" font-weight="600" fill="#191919">3.37 s</text>
+<text x="161.1" y="207" font-size="16" font-weight="600" fill="#191919">3.43 s</text>
 <text x="28" y="254" font-size="15" font-weight="400" fill="#666666">Toolkit, 3 batches</text>
 <path d="M28 263h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#257de0"/>
 <path d="M28 260v26" stroke="#c2c2c2"/>
-<text x="356.0" y="279" font-size="16" font-weight="600" fill="#191919">8.74 s</text>
+<text x="356.0" y="279" font-size="16" font-weight="600" fill="#191919">8.78 s</text>
 <text x="516" y="110" font-size="15" font-weight="400" fill="#666666">Word, Toolkit</text>
-<path d="M516 119h204.5q4 0 4 4v12q0 4 -4 4h-204.5z" fill="#257de0"/>
+<path d="M516 119h206.7q4 0 4 4v12q0 4 -4 4h-206.7z" fill="#257de0"/>
 <path d="M516 116v26" stroke="#c2c2c2"/>
-<text x="732.5" y="135" font-size="16" font-weight="600" fill="#191919">0.13 s</text>
+<text x="734.7" y="135" font-size="16" font-weight="600" fill="#191919">0.13 s</text>
 <text x="516" y="162" font-size="15" font-weight="400" fill="#666666">Word, python-docx</text>
-<path d="M516 171h120.4q4 0 4 4v12q0 4 -4 4h-120.4z" fill="#f47230"/>
+<path d="M516 171h118.2q4 0 4 4v12q0 4 -4 4h-118.2z" fill="#f47230"/>
 <path d="M516 168v26" stroke="#c2c2c2"/>
-<text x="648.4" y="187" font-size="16" font-weight="600" fill="#191919">0.08 s</text>
+<text x="646.2" y="187" font-size="16" font-weight="600" fill="#191919">0.08 s</text>
 <text x="516" y="220" font-size="15" font-weight="400" fill="#666666">PowerPoint, Toolkit</text>
 <path d="M516 229h316.0q4 0 4 4v12q0 4 -4 4h-316.0z" fill="#257de0"/>
 <path d="M516 226v26" stroke="#c2c2c2"/>
 <text x="844.0" y="245" font-size="16" font-weight="600" fill="#191919">0.20 s</text>
 <text x="516" y="272" font-size="15" font-weight="400" fill="#666666">PowerPoint, python-pptx</text>
-<path d="M516 281h175.4q4 0 4 4v12q0 4 -4 4h-175.4z" fill="#f47230"/>
+<path d="M516 281h176.1q4 0 4 4v12q0 4 -4 4h-176.1z" fill="#f47230"/>
 <path d="M516 278v26" stroke="#c2c2c2"/>
-<text x="703.4" y="297" font-size="16" font-weight="600" fill="#191919">0.11 s</text>
+<text x="704.1" y="297" font-size="16" font-weight="600" fill="#191919">0.11 s</text>
 </svg>
