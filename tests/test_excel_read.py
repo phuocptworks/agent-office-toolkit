@@ -208,8 +208,10 @@ class ReadTests(unittest.TestCase):
         sheet = f'<worksheet {NS}><sheetData><row r="1"><c r="A1"><v>1</v></c></row>{rows}</sheetData></worksheet>'
         self.write({"xl/worksheets/sheet1.xml": sheet})
         code = (
-            "import sys,resource; sys.path.insert(0,sys.argv[1]); from editing.excel_read import read;"
-            "r=read(sys.argv[2]); print(r['matched_cells'], resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024)"
+            # VmHWM, không dùng ru_maxrss: Linux cho tiến trình con thừa hưởng ru_maxrss của tiến trình chạy test.
+            "import sys; sys.path.insert(0,sys.argv[1]); from editing.excel_read import read;"
+            "r=read(sys.argv[2]); peak=next(x for x in open('/proc/self/status') if x.startswith('VmHWM:'));"
+            "print(r['matched_cells'], int(peak.split()[1])//1024)"
         )
         p = subprocess.run([sys.executable, "-P", "-c", code, str(ROOT), str(self.book)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
